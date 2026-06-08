@@ -1,0 +1,987 @@
+[
+  {
+    "id": "lesson_express_intro",
+    "order": 1,
+    "chapter": "Chapter 1: Getting Started",
+    "sourceFile": "nodejs_intro.html",
+    "title": "Express.js Introduction",
+    "xpReward": 40,
+    "sections": [
+      {
+        "type": "read",
+        "heading": "🤔 Why Express? What Problem Does It Solve?",
+        "content": "You *can* build a web server with pure Node.js. But raw Node.js is like building a house with just a hammer and nails — *possible*, but painfully slow.\n\nExpress is the **power drill** that makes the same job 10× faster and cleaner."
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "┌──────────────────────────────────────────────────────────────┐\n│              RAW NODE.JS vs EXPRESS.JS                       │\n│                                                              │\n│  RAW NODE.JS:                                                │\n│  ┌────────────────────────────────────────────────┐          │\n│  │  const http = require('http');                │          │\n│  │                                               │          │\n│  │  const server = http.createServer((req, res) => { │       │\n│  │    if (req.url === '/' && req.method === 'GET') { │       │\n│  │      res.writeHead(200, {'Content-Type': 'application/json'}); │\n│  │      res.end(JSON.stringify({ ok: true }));   │          │\n│  │    } else if (req.url === '/users') { ... }   │          │\n│  │    else if (req.url === '/products') { ... }  │          │\n│  │    // gets very messy very fast               │          │\n│  │  });                                          │          │\n│  │  server.listen(3000);                         │          │\n│  └────────────────────────────────────────────────┘          │\n│                                                              │\n│  EXPRESS (same result, 80% less code):                       │\n│  ┌────────────────────────────────────────────────┐          │\n│  │  const app = express();                       │          │\n│  │  app.get('/', (req, res) => res.json({ ok: true })); │    │\n│  │  app.get('/users', getAllUsers);              │          │\n│  │  app.get('/products', getAllProducts);        │          │\n│  │  app.listen(3000);                            │          │\n│  └────────────────────────────────────────────────┘          │\n└──────────────────────────────────────────────────────────────┘"
+      },
+      {
+        "type": "read",
+        "heading": "",
+        "content": "> 💡 **Beginner Tip:** Express doesn't replace Node.js — it's *built on top of* Node.js. Think of it like a really nice wrapper."
+      },
+      {
+        "type": "read",
+        "heading": "🌐 How the Web Works (The Big Picture)",
+        "content": "Before writing any code, let's understand what a web server actually does:"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "┌──────────────────────────────────────────────────────────────┐\n│              THE FULL REQUEST-RESPONSE CYCLE                 │\n│                                                              │\n│  YOUR BROWSER                    YOUR EXPRESS APP            │\n│  ┌─────────────┐                 ┌──────────────────┐        │\n│  │             │                 │                  │        │\n│  │  You visit: │                 │                  │        │\n│  │  /products  │                 │                  │        │\n│  │             │──── REQUEST ───►│                  │        │\n│  │             │   GET /products │  Express router  │        │\n│  │             │                 │  finds the right │        │\n│  │             │                 │  handler...      │        │\n│  │             │                 │       │          │        │\n│  │             │                 │       ▼          │        │\n│  │             │                 │  Talks to MongoDB│        │\n│  │             │                 │  Gets products   │        │\n│  │             │                 │       │          │        │\n│  │             │◄─── RESPONSE ───│       ▼          │        │\n│  │  Shows list │  JSON / HTML    │  Sends response  │        │\n│  │  of products│                 │                  │        │\n│  └─────────────┘                 └──────────────────┘        │\n│                                                              │\n│  This whole cycle happens in milliseconds!                   │\n└──────────────────────────────────────────────────────────────┘"
+      },
+      {
+        "type": "code",
+        "language": "bash",
+        "caption": "",
+        "code": "# In your project folder:\nnpm init -y\nnpm install express"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// server.js\nconst express = require('express');\nconst app = express();\n\n// Route: when someone visits the homepage\napp.get('/', (req, res) => {\n  res.send('Hello from Express!');\n});\n\n// Start listening for requests\napp.listen(3000, () => {\n  console.log('Server running on http://localhost:3000');\n});"
+      },
+      {
+        "type": "code",
+        "language": "bash",
+        "caption": "",
+        "code": "node server.js\n# Server running on http://localhost:3000\n\n# Open browser → http://localhost:3000\n# You should see: Hello from Express!"
+      },
+      {
+        "type": "read",
+        "heading": "📬 HTTP Methods: The 5 Verbs",
+        "content": "Every request has a \"verb\" that says *what you want to do*:"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "┌──────────────────────────────────────────────────────────────┐\n│                   THE 5 HTTP VERBS                           │\n│                                                              │\n│  GET    → Read / Fetch data                                  │\n│  ┌────────────────────────────────────────────────┐          │\n│  │  Like asking a waiter: \"Show me the menu\"     │          │\n│  │  GET /products → get all products             │          │\n│  │  GET /products/5 → get product with ID 5      │          │\n│  └────────────────────────────────────────────────┘          │\n│                                                              │\n│  POST   → Create new data                                    │\n│  ┌────────────────────────────────────────────────┐          │\n│  │  Like telling a waiter: \"I'd like to order X\" │          │\n│  │  POST /products → create a new product        │          │\n│  └────────────────────────────────────────────────┘          │\n│                                                              │\n│  PUT    → Replace/Update (send the WHOLE thing)              │\n│  ┌────────────────────────────────────────────────┐          │\n│  │  Like replacing your entire order             │          │\n│  │  PUT /products/5 → replace product 5 fully    │          │\n│  └────────────────────────────────────────────────┘          │\n│                                                              │\n│  PATCH  → Partial Update (send only WHAT CHANGED)            │\n│  ┌────────────────────────────────────────────────┐          │\n│  │  Like saying \"actually, no pickles please\"    │          │\n│  │  PATCH /products/5 → change just the price    │          │\n│  └────────────────────────────────────────────────┘          │\n│                                                              │\n│  DELETE → Remove data                                        │\n│  ┌────────────────────────────────────────────────┐          │\n│  │  Like cancelling your order                   │          │\n│  │  DELETE /products/5 → delete product 5        │          │\n│  └────────────────────────────────────────────────┘          │\n└──────────────────────────────────────────────────────────────┘"
+      },
+      {
+        "type": "read",
+        "heading": "🛣️ RESTful API Convention",
+        "content": "REST is a set of **rules for naming your API routes** that the whole world agreed on:"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "┌──────────────────────────────────────────────────────────────┐\n│                  REST API NAMING RULES                       │\n│                                                              │\n│  Resource: products                                          │\n│                                                              │\n│  Action          Method   URL                               │\n│  ─────────────────────────────────────────────────────────  │\n│  Get all         GET      /products                         │\n│  Get one         GET      /products/:id                     │\n│  Create new      POST     /products                         │\n│  Replace one     PUT      /products/:id                     │\n│  Partial update  PATCH    /products/:id                     │\n│  Delete one      DELETE   /products/:id                     │\n│                                                              │\n│  :id is a \"URL parameter\" — it gets replaced with real ID   │\n│  /products/42  → req.params.id = '42'                        │\n│  /products/99  → req.params.id = '99'                        │\n└──────────────────────────────────────────────────────────────┘"
+      },
+      {
+        "type": "read",
+        "heading": "",
+        "content": "In Express code:"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "app.get('/products',       getAllProducts);   // GET all\napp.get('/products/:id',   getProductById);  // GET one\napp.post('/products',      createProduct);   // CREATE\napp.put('/products/:id',   updateProduct);   // REPLACE\napp.patch('/products/:id', patchProduct);    // PARTIAL\napp.delete('/products/:id',deleteProduct);   // DELETE"
+      },
+      {
+        "type": "read",
+        "heading": "📨 The Request Object (`req`)",
+        "content": "The `req` (request) object is everything the client *sent to you*:"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "┌──────────────────────────────────────────────────────────────┐\n│                  THE REQUEST OBJECT                          │\n│                                                              │\n│  Browser sends:  GET /products/42?color=red                  │\n│                                                              │\n│  In your handler:                                            │\n│  ┌────────────────────────────────────────────────┐          │\n│  │                                               │          │\n│  │  req.method     → 'GET'                       │          │\n│  │                   (what HTTP verb was used?)  │          │\n│  │                                               │          │\n│  │  req.url        → '/products/42?color=red'    │          │\n│  │                   (the full URL path)         │          │\n│  │                                               │          │\n│  │  req.params.id  → '42'                        │          │\n│  │                   (:id from the route)        │          │\n│  │                                               │          │\n│  │  req.query.color → 'red'                      │          │\n│  │                   (?color=red after ?)        │          │\n│  │                                               │          │\n│  │  req.body       → { name: 'Shoe', price: 50 } │         │\n│  │                   (data sent in POST body)    │          │\n│  │                                               │          │\n│  │  req.headers    → { 'content-type': '...' }   │          │\n│  │                   (technical info about req)  │          │\n│  └────────────────────────────────────────────────┘          │\n└──────────────────────────────────────────────────────────────┘"
+      },
+      {
+        "type": "read",
+        "heading": "📤 The Response Object (`res`)",
+        "content": "The `res` (response) object is how you *send something back*:"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "┌──────────────────────────────────────────────────────────────┐\n│                  THE RESPONSE OBJECT                         │\n│                                                              │\n│  res.send('Hello!')          → Send a string                 │\n│  res.json({ key: 'value' }) → Send JSON data                 │\n│  res.status(404).json({...}) → Set status then send JSON     │\n│  res.redirect('/other-page') → Send user to another URL      │\n│  res.sendFile('/path/file')  → Send a file                   │\n│                                                              │\n│  Common status codes:                                        │\n│  ┌────────────────────────────────────────────────┐          │\n│  │  200  OK               (success)              │          │\n│  │  201  Created          (POST success)          │          │\n│  │  400  Bad Request      (you sent bad data)     │          │\n│  │  401  Unauthorized     (not logged in)         │          │\n│  │  403  Forbidden        (logged in, no access)  │          │\n│  │  404  Not Found        (route doesn't exist)   │          │\n│  │  500  Server Error     (our code crashed)      │          │\n│  └────────────────────────────────────────────────┘          │\n└──────────────────────────────────────────────────────────────┘"
+      },
+      {
+        "type": "read",
+        "heading": "🔧 Middleware: Code That Runs Between Request and Response",
+        "content": "Middleware is like a **security checkpoint** or **baggage scanner** at an airport.  \nEvery request passes through it before reaching its destination."
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "┌──────────────────────────────────────────────────────────────┐\n│                  MIDDLEWARE FLOW                             │\n│                                                              │\n│  Request arrives                                             │\n│       │                                                      │\n│       ▼                                                      │\n│  ┌──────────────────────────────────┐                        │\n│  │  Middleware 1: express.json()    │                        │\n│  │  (parse JSON body)               │                        │\n│  └──────────────────┬───────────────┘                        │\n│                     │ next()                                 │\n│       ▼                                                      │\n│  ┌──────────────────────────────────┐                        │\n│  │  Middleware 2: logger            │                        │\n│  │  (log the request to console)    │                        │\n│  └──────────────────┬───────────────┘                        │\n│                     │ next()                                 │\n│       ▼                                                      │\n│  ┌──────────────────────────────────┐                        │\n│  │  Middleware 3: auth check        │                        │\n│  │  (is this user logged in?)       │                        │\n│  └──────────────────┬───────────────┘                        │\n│                     │ next()                                 │\n│       ▼                                                      │\n│  ┌──────────────────────────────────┐                        │\n│  │  YOUR ROUTE HANDLER              │                        │\n│  │  app.get('/products', ...)       │                        │\n│  └──────────────────────────────────┘                        │\n│                     │                                        │\n│       ▼                                                      │\n│  Response sent back to browser                               │\n└──────────────────────────────────────────────────────────────┘"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// Most important middlewares to always include:\napp.use(express.json());                       // parse JSON body\napp.use(express.urlencoded({ extended: true })); // parse form data"
+      },
+      {
+        "type": "read",
+        "heading": "📋 Complete Starter Template",
+        "content": "This is your go-to boilerplate for every Express project:"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "const express = require('express');\nrequire('dotenv').config();  // load .env variables\n\nconst app = express();\nconst PORT = process.env.PORT || 3000;\n\n// ─────────────────────────────────────────\n// MIDDLEWARE (process every request)\n// ─────────────────────────────────────────\napp.use(express.json());                        // read JSON body\napp.use(express.urlencoded({ extended: true })); // read form data\n\n// ─────────────────────────────────────────\n// ROUTES\n// ─────────────────────────────────────────\napp.get('/', (req, res) => {\n  res.json({ message: 'API running', status: 'ok' });\n});\n\napp.get('/products', (req, res) => {\n  res.json({ products: [] });\n});\n\n// ─────────────────────────────────────────\n// ERROR HANDLERS (put these LAST)\n// ─────────────────────────────────────────\n\n// 404 — route not found\napp.use((req, res) => {\n  res.status(404).json({ error: 'Route not found' });\n});\n\n// 500 — server errors\napp.use((err, req, res, next) => {\n  console.error(err.stack);\n  res.status(500).json({ error: 'Something went wrong' });\n});\n\n// ─────────────────────────────────────────\n// START\n// ─────────────────────────────────────────\napp.listen(PORT, () => {\n  console.log(`Server running on http://localhost:${PORT}`);\n});"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "┌──────────────────────────────────────────────────────────────┐\n│                  EXPRESS CHEAT SHEET                         │\n│                                                              │\n│  Install:        npm install express                         │\n│  Import:         const express = require('express')          │\n│  Create app:     const app = express()                       │\n│                                                              │\n│  Routes:                                                     │\n│    app.get(path, handler)    → read                         │\n│    app.post(path, handler)   → create                       │\n│    app.put(path, handler)    → replace                      │\n│    app.patch(path, handler)  → update                       │\n│    app.delete(path, handler) → delete                       │\n│                                                              │\n│  Middleware:                                                  │\n│    app.use(express.json())   → read JSON bodies             │\n│                                                              │\n│  Start server:                                               │\n│    app.listen(3000, () => console.log('Running'))           │\n│                                                              │\n│  Request data:                                               │\n│    req.params.id  → /products/:id                           │\n│    req.query.name → /products?name=shoe                     │\n│    req.body       → POST body (needs express.json())        │\n└──────────────────────────────────────────────────────────────┘"
+      },
+      {
+        "type": "read",
+        "heading": "",
+        "content": "> 🎯 **Next Level:** Creating HTTP Servers — static files, serving HTML, and Socket.io setup!"
+      },
+      {
+        "type": "tryit",
+        "instruction": "Simulate an Express-style route handler and print the response",
+        "starterCode": "// Simulate a simple Express handler\nconst req = { url: \"/hello\", method: \"GET\" };\nconst res = { send: (msg) => console.log(msg) };\n\nfunction handler(req, res) {\n  res.send(\"Hello from Express!\");\n}\n\nhandler(req, res);\n",
+        "hints": [
+          "res.send() is Express's response method",
+          "Call the handler function at the bottom"
+        ],
+        "expectedOutput": "Hello from Express!",
+        "checkStrategy": "strict",
+        "checkValue": "Hello from Express!"
+      },
+      {
+        "type": "challenge",
+        "title": "LESSON CHALLENGE",
+        "description": "Write a handler function that calls res.send() with \"Express is running\".",
+        "starterCode": "const res = { send: (msg) => console.log(msg) };\n\nfunction myHandler(res) {\n  // call res.send with \"Express is running\"\n}\n\nmyHandler(res);\n",
+        "hints": [
+          "res.send(\"Express is running\")"
+        ],
+        "solution": "const res = { send: (msg) => console.log(msg) };\nfunction myHandler(res) { res.send(\"Express is running\"); }\nmyHandler(res);",
+        "checkStrategy": "strict",
+        "checkValue": "Express is running"
+      }
+    ]
+  },
+  {
+    "id": "lesson_express_http",
+    "order": 2,
+    "chapter": "Chapter 1: Getting Started",
+    "sourceFile": "nodejs_http.html",
+    "title": "Creating an HTTP Server",
+    "xpReward": 50,
+    "sections": [
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// Raw http (verbose)\nconst http = require('http');\nconst server = http.createServer((req, res) => {\n  if (req.url === '/' && req.method === 'GET') {\n    res.writeHead(200, {'Content-Type': 'application/json'});\n    res.end(JSON.stringify({ ok: true }));\n  }\n});\nserver.listen(3000);\n\n// Express (clean)\nconst app = express();\napp.get('/', (req, res) => res.json({ ok: true }));\napp.listen(3000);"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "const express = require('express');\nconst http = require('http');\n\nconst app = express();\n\n// Option 1: Express built-in\napp.listen(3000, () => console.log('Up!'));\n\n// Option 2: Manual http.Server (needed for Socket.io)\nconst server = http.createServer(app);\nserver.listen(3000, () => console.log('Up!'));"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "app.get('/', (req, res) => {\n  res.send(`\n    <!DOCTYPE html>\n    <html>\n      <body><h1>Hello World</h1></body>\n    </html>\n  `);\n});\n\n// Better: serve static files\napp.use(express.static('public'));\n// public/index.html → auto-served at /"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "public/\n├── index.html\n├── style.css\n└── app.js"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "app.use(express.static('public'));\n// GET /index.html   → public/index.html\n// GET /style.css    → public/style.css"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "app.listen(port)                  → start server\napp.use(express.static('public')) → serve static files\nhttp.createServer(app)            → for Socket.io"
+      },
+      {
+        "type": "tryit",
+        "instruction": "Simulate reading req.url and print a route response",
+        "starterCode": "const req = { url: \"/about\", method: \"GET\" };\nconst res = { send: (m) => console.log(m) };\n\nif (req.url === \"/about\") {\n  res.send(\"About page\");\n} else {\n  res.send(\"Home page\");\n}\n",
+        "hints": [
+          "The if/else checks req.url",
+          "Change req.url to \"/\" to see the other branch"
+        ],
+        "expectedOutput": "About page",
+        "checkStrategy": "strict",
+        "checkValue": "About page"
+      },
+      {
+        "type": "challenge",
+        "title": "LESSON CHALLENGE",
+        "description": "Print \"POST request received\" if req.method is \"POST\".",
+        "starterCode": "const req = { url: \"/submit\", method: \"POST\" };\nconst res = { send: (m) => console.log(m) };\n\n// Check req.method and respond\n",
+        "hints": [
+          "Use if (req.method === \"POST\")"
+        ],
+        "solution": "const req = { url:\"/submit\", method:\"POST\" };\nconst res = { send:(m)=>console.log(m) };\nif (req.method === \"POST\") res.send(\"POST request received\");",
+        "checkStrategy": "strict",
+        "checkValue": "POST request received"
+      }
+    ]
+  },
+  {
+    "id": "lesson_express_url",
+    "order": 3,
+    "chapter": "Chapter 1: Getting Started",
+    "sourceFile": "nodejs_url.html",
+    "title": "URL Module & Routing",
+    "xpReward": 50,
+    "sections": [
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// :id is a URL parameter\napp.get('/users/:id', (req, res) => {\n  const { id } = req.params;\n  res.json({ userId: id });\n});\n\n// Multiple params\napp.get('/users/:userId/posts/:postId', (req, res) => {\n  const { userId, postId } = req.params;\n  res.json({ userId, postId });\n});"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// GET /search?q=node&page=2\napp.get('/search', (req, res) => {\n  const { q, page = 1, limit = 10 } = req.query;\n  res.json({ query: q, page, limit });\n});"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// routes/users.js\nconst express = require('express');\nconst router = express.Router();\n\nrouter.get('/',    getAllUsers);\nrouter.get('/:id', getUserById);\nrouter.post('/',   createUser);\nrouter.put('/:id', updateUser);\nrouter.delete('/:id', deleteUser);\n\nmodule.exports = router;\n\n// app.js\nconst userRoutes = require('./routes/users');\napp.use('/users', userRoutes);\n// GET /users → getAllUsers\n// GET /users/:id → getUserById"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "app.js\n  │\n  ├── app.use('/users',    require('./routes/users'))\n  ├── app.use('/products', require('./routes/products'))\n  └── app.use('/auth',     require('./routes/auth'))"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// Optional parameter\napp.get('/users/:id?', (req, res) => {\n  if (req.params.id) {\n    res.json({ user: req.params.id });\n  } else {\n    res.json({ all: true });\n  }\n});\n\n// Catch-all\napp.get('*', (req, res) => {\n  res.status(404).json({ error: 'Not found' });\n});"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "req.params.id      → /users/:id\nreq.query.name     → /users?name=ali\nexpress.Router()   → modular routing\napp.use('/prefix', router) → mount router"
+      },
+      {
+        "type": "tryit",
+        "instruction": "Parse a URL query string and print a value",
+        "starterCode": "const url = require(\"url\");\nconst addr = \"http://localhost:3000/search?q=nodejs&page=2\";\nconst q = url.parse(addr, true);\nconsole.log(q.query.q);\n",
+        "hints": [
+          "url.parse(addr, true).query gives you the query as an object"
+        ],
+        "expectedOutput": "nodejs",
+        "checkStrategy": "strict",
+        "checkValue": "nodejs"
+      },
+      {
+        "type": "challenge",
+        "title": "LESSON CHALLENGE",
+        "description": "From the URL \"http://localhost:3000/user?name=Kibria\", print the name query param.",
+        "starterCode": "const url = require(\"url\");\nconst addr = \"http://localhost:3000/user?name=Kibria\";\n// Parse and print the name\n",
+        "hints": [
+          "url.parse(addr, true).query.name"
+        ],
+        "solution": "const url = require(\"url\");\nconst addr = \"http://localhost:3000/user?name=Kibria\";\nconsole.log(url.parse(addr, true).query.name);",
+        "checkStrategy": "strict",
+        "checkValue": "Kibria"
+      }
+    ]
+  },
+  {
+    "id": "lesson_express_modules",
+    "order": 4,
+    "chapter": "Chapter 2: Middleware & NPM",
+    "sourceFile": "nodejs_modules.html",
+    "title": "Node Modules & require()",
+    "xpReward": 50,
+    "sections": [
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "my-api/\n├── app.js              ← entry point\n├── routes/\n│   ├── users.js\n│   └── products.js\n├── controllers/\n│   ├── userController.js\n│   └── productController.js\n├── models/\n│   └── User.js\n├── middleware/\n│   ├── auth.js\n│   └── validate.js\n└── utils/\n    └── helpers.js"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// controllers/userController.js\nconst User = require('../models/User');\n\nexports.getAll = async (req, res) => {\n  const users = await User.find();\n  res.json(users);\n};\n\nexports.getOne = async (req, res) => {\n  const user = await User.findById(req.params.id);\n  if (!user) return res.status(404).json({ error: 'Not found' });\n  res.json(user);\n};\n\nexports.create = async (req, res) => {\n  const user = await User.create(req.body);\n  res.status(201).json(user);\n};"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// routes/users.js\nconst router = require('express').Router();\nconst { getAll, getOne, create } = require('../controllers/userController');\n\nrouter.get('/',    getAll);\nrouter.get('/:id', getOne);\nrouter.post('/',   create);\n\nmodule.exports = router;"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// app.js\nconst userRoutes = require('./routes/users');\napp.use('/api/users', userRoutes);"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// middleware/auth.js\nconst jwt = require('jsonwebtoken');\n\nmodule.exports = (req, res, next) => {\n  const token = req.headers.authorization?.split(' ')[1];\n  if (!token) return res.status(401).json({ error: 'No token' });\n\n  try {\n    req.user = jwt.verify(token, process.env.JWT_SECRET);\n    next();\n  } catch {\n    res.status(401).json({ error: 'Invalid token' });\n  }\n};\n\n// Usage\nconst auth = require('./middleware/auth');\nrouter.get('/profile', auth, getProfile);"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "Separate concerns:\nroutes/       → URL + HTTP method mapping\ncontrollers/  → business logic\nmodels/       → data schema\nmiddleware/   → reusable request handlers\nutils/        → helper functions"
+      },
+      {
+        "type": "tryit",
+        "instruction": "Simulate a module export and import",
+        "starterCode": "// Simulating module.exports\nconst greet = (name) => `Hello, ${name}!`;\n\n// Simulate require\nconst greeting = greet;\nconsole.log(greeting(\"Express\"));\n",
+        "hints": [
+          "module.exports exposes functions to other files",
+          "require() imports them"
+        ],
+        "expectedOutput": "Hello, Express!",
+        "checkStrategy": "strict",
+        "checkValue": "Hello, Express!"
+      },
+      {
+        "type": "challenge",
+        "title": "LESSON CHALLENGE",
+        "description": "Create a function add(a, b) and print add(3, 4).",
+        "starterCode": "// Define add and print the result\n",
+        "hints": [
+          "function add(a, b) { return a + b; }",
+          "console.log(add(3, 4))"
+        ],
+        "solution": "function add(a,b){return a+b;}\nconsole.log(add(3,4));",
+        "checkStrategy": "strict",
+        "checkValue": "7"
+      }
+    ]
+  },
+  {
+    "id": "lesson_express_npm",
+    "order": 5,
+    "chapter": "Chapter 2: Middleware & NPM",
+    "sourceFile": "nodejs_npm.html",
+    "title": "NPM – Package Manager",
+    "xpReward": 50,
+    "sections": [
+      {
+        "type": "code",
+        "language": "bash",
+        "caption": "",
+        "code": "# Core\nnpm install express          # web framework\nnpm install dotenv           # environment variables\nnpm install cors             # cross-origin requests\n\n# Auth\nnpm install bcryptjs         # password hashing\nnpm install jsonwebtoken     # JWT tokens\n\n# Database\nnpm install mongoose         # MongoDB ODM\nnpm install mysql2           # MySQL driver\n\n# Validation\nnpm install express-validator # input validation\nnpm install joi              # schema validation\n\n# File upload\nnpm install multer           # multipart/form-data\n\n# Dev tools\nnpm install -D nodemon       # auto-restart\nnpm install -D morgan        # HTTP request logger"
+      },
+      {
+        "type": "code",
+        "language": "json",
+        "caption": "",
+        "code": "{\n  \"name\": \"mern-api\",\n  \"version\": \"1.0.0\",\n  \"main\": \"server.js\",\n  \"scripts\": {\n    \"start\":  \"node server.js\",\n    \"dev\":    \"nodemon server.js\",\n    \"test\":   \"jest\"\n  },\n  \"dependencies\": {\n    \"bcryptjs\":   \"^2.4.3\",\n    \"cors\":       \"^2.8.5\",\n    \"dotenv\":     \"^16.0.0\",\n    \"express\":    \"^4.18.2\",\n    \"jsonwebtoken\": \"^9.0.0\",\n    \"mongoose\":   \"^7.0.0\",\n    \"multer\":     \"^1.4.5\"\n  },\n  \"devDependencies\": {\n    \"morgan\":  \"^1.10.0\",\n    \"nodemon\": \"^3.0.0\"\n  }\n}"
+      },
+      {
+        "type": "code",
+        "language": "bash",
+        "caption": "",
+        "code": "PORT=5000\nMONGO_URI=mongodb://localhost:27017/myapp\nJWT_SECRET=supersecretkey123\nNODE_ENV=development"
+      },
+      {
+        "type": "code",
+        "language": "bash",
+        "caption": "",
+        "code": "mkdir my-api && cd my-api\nnpm init -y\nnpm install express mongoose dotenv cors bcryptjs jsonwebtoken\nnpm install -D nodemon morgan\ntouch server.js .env .gitignore\necho \"node_modules\\n.env\" > .gitignore"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "npm install express mongoose dotenv cors bcryptjs jsonwebtoken\nnpm install -D nodemon morgan\n\nnpm run dev    → nodemon (development)\nnpm start      → node (production)"
+      },
+      {
+        "type": "tryit",
+        "instruction": "Print the keys of a simulated package.json",
+        "starterCode": "const pkg = {\n  name: \"my-express-app\",\n  version: \"1.0.0\",\n  dependencies: { express: \"^4.18.0\" }\n};\nconsole.log(Object.keys(pkg).join(\", \"));\n",
+        "hints": [
+          "Object.keys() returns an array of the top-level keys"
+        ],
+        "expectedOutput": "name, version, dependencies",
+        "checkStrategy": "strict",
+        "checkValue": "name, version, dependencies"
+      },
+      {
+        "type": "challenge",
+        "title": "LESSON CHALLENGE",
+        "description": "Print the express version from the dependencies object above.",
+        "starterCode": "const deps = { express: \"^4.18.0\", cors: \"^2.8.5\" };\n// Print the express version string\n",
+        "hints": [
+          "deps.express"
+        ],
+        "solution": "const deps = { express:\"^4.18.0\", cors:\"^2.8.5\" };\nconsole.log(deps.express);",
+        "checkStrategy": "strict",
+        "checkValue": "^4.18.0"
+      }
+    ]
+  },
+  {
+    "id": "lesson_express_fs",
+    "order": 6,
+    "chapter": "Chapter 3: File & Upload",
+    "sourceFile": "nodejs_filesystem.html",
+    "title": "File System Module",
+    "xpReward": 60,
+    "sections": [
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "const path = require('path');\n\n// Serve static assets\napp.use('/static', express.static(path.join(__dirname, 'public')));\n\n// Send a specific file\napp.get('/download', (req, res) => {\n  const file = path.join(__dirname, 'files', 'report.pdf');\n  res.download(file);              // triggers download in browser\n  // res.sendFile(file);           // displays in browser\n});"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "const fs = require('fs').promises;\nconst path = require('path');\n\n// Read a JSON config\napp.get('/config', async (req, res) => {\n  const raw = await fs.readFile(path.join(__dirname, 'config.json'), 'utf8');\n  res.json(JSON.parse(raw));\n});\n\n// Append to a log file\napp.post('/log', async (req, res) => {\n  const entry = `${new Date().toISOString()} - ${req.body.message}\\n`;\n  await fs.appendFile('app.log', entry);\n  res.json({ logged: true });\n});"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// Generate and send a report\napp.get('/report', async (req, res) => {\n  const data = await getReportData();\n  const csv = data.map(row => Object.values(row).join(',')).join('\\n');\n\n  res.setHeader('Content-Type', 'text/csv');\n  res.setHeader('Content-Disposition', 'attachment; filename=report.csv');\n  res.send(csv);\n});"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// ❌ Brittle — breaks if cwd changes\nfs.readFile('data/users.json');\n\n// ✅ Always use __dirname for relative paths\nfs.readFile(path.join(__dirname, 'data', 'users.json'));"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "app.get('/files/:filename', async (req, res) => {\n  const filepath = path.join(__dirname, 'uploads', req.params.filename);\n\n  try {\n    await fs.access(filepath);\n    res.sendFile(filepath);\n  } catch {\n    res.status(404).json({ error: 'File not found' });\n  }\n});"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "express.static('public')         → serve folder\nres.sendFile(path)                → send file\nres.download(path)                → force download\npath.join(__dirname, 'file')      → safe file path"
+      },
+      {
+        "type": "tryit",
+        "instruction": "Simulate reading a file and printing its content",
+        "starterCode": "// Simulate fs.readFile result\nconst fileContent = \"Hello from file!\";\nconsole.log(fileContent.toString());\n",
+        "hints": [
+          "fs.readFile gives you a Buffer — call .toString() to get text"
+        ],
+        "expectedOutput": "Hello from file!",
+        "checkStrategy": "strict",
+        "checkValue": "Hello from file!"
+      },
+      {
+        "type": "challenge",
+        "title": "LESSON CHALLENGE",
+        "description": "Simulate appending to a file by joining two strings and printing the result.",
+        "starterCode": "const existing = \"Line 1\\n\";\nconst newLine = \"Line 2\\n\";\n// Print them joined together\n",
+        "hints": [
+          "Use existing + newLine or template literals"
+        ],
+        "solution": "const existing = \"Line 1\\n\";\nconst newLine = \"Line 2\\n\";\nconsole.log(existing + newLine);",
+        "checkStrategy": "includes",
+        "checkValue": "Line 1"
+      }
+    ]
+  },
+  {
+    "id": "lesson_express_dotenv",
+    "order": 7,
+    "chapter": "Zone 2: Express.js",
+    "sourceFile": "06-environment-variables-dotenv.html",
+    "title": "Environment Variables & dotenv",
+    "xpReward": 40,
+    "sections": [
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// ❌ NEVER DO THIS - Your secret is now public!\nconst DB_PASSWORD = \"MySecretPassword123\";\nconst API_KEY = \"sk_live_abc123def456\";"
+      },
+      {
+        "type": "read",
+        "heading": "",
+        "content": "If you commit this code to GitHub, anyone can see your passwords and API keys.\nBots will find them and hack your account within minutes."
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "Your Project/\n├── .env              ← NOT committed to git (contains secrets)\n├── .gitignore        ← lists .env\n├── config.js         ← reads from .env\n└── app.js"
+      },
+      {
+        "type": "code",
+        "language": "bash",
+        "caption": "",
+        "code": "npm install dotenv"
+      },
+      {
+        "type": "code",
+        "language": "bash",
+        "caption": "",
+        "code": "# .env\nPORT=5000\nMONGO_URI=mongodb://localhost:27017/myapp\nJWT_SECRET=SuperSecretKeyChangeThis123!\nEMAIL_USER=myapp@gmail.com\nEMAIL_PASS=xxxx xxxx xxxx xxxx\nNODE_ENV=development"
+      },
+      {
+        "type": "code",
+        "language": "bash",
+        "caption": "",
+        "code": "# .gitignore\nnode_modules/\n.env\n.DS_Store"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// config.js\nrequire('dotenv').config();\n\nmodule.exports = {\n  port: process.env.PORT || 3000,\n  mongoUri: process.env.MONGO_URI,\n  jwtSecret: process.env.JWT_SECRET,\n  emailUser: process.env.EMAIL_USER,\n  emailPass: process.env.EMAIL_PASS,\n  isProd: process.env.NODE_ENV === 'production'\n};"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// server.js\nconst config = require('./config');\n\nconsole.log(config.port);    // 5000\nconsole.log(config.isProd);  // false\n\napp.listen(config.port, () => {\n  console.log(`Server on port ${config.port}`);\n});"
+      },
+      {
+        "type": "code",
+        "language": "bash",
+        "caption": "",
+        "code": "# SERVER\nPORT=5000\nNODE_ENV=production\n\n# DATABASE\nMONGO_URI=mongodb+srv://user:pass@cluster.mongodb.net/myapp\nMONGO_URI_DEV=mongodb://localhost:27017/myapp_dev\n\n# AUTH\nJWT_SECRET=your-very-long-random-string-here\nJWT_EXPIRES_IN=7d\n\n# EMAIL\nEMAIL_HOST=smtp.gmail.com\nEMAIL_PORT=587\nEMAIL_USER=noreply@myapp.com\nEMAIL_PASS=abcd efgh ijkl mnop\n\n# CLOUD STORAGE\nAWS_ACCESS_KEY_ID=AKIA...\nAWS_SECRET_ACCESS_KEY=...\nS3_BUCKET=myapp-uploads\n\n# FRONTEND (for CORS)\nCLIENT_URL=http://localhost:5173"
+      },
+      {
+        "type": "code",
+        "language": "bash",
+        "caption": "",
+        "code": "# .env (must start with VITE_)\nVITE_API_URL=http://localhost:5000\nVITE_MAPBOX_TOKEN=pk.abc123..."
+      },
+      {
+        "type": "code",
+        "language": "jsx",
+        "caption": "",
+        "code": "// In React component\nconst apiUrl = import.meta.env.VITE_API_URL;\nconst mapToken = import.meta.env.VITE_MAPBOX_TOKEN;\n\nfetch(`${apiUrl}/users`)"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// ❌ Wrong order — dotenv must be FIRST\nconst express = require('express');\nrequire('dotenv').config();  // Too late!\n\n// ✅ Correct — dotenv first\nrequire('dotenv').config();\nconst express = require('express');"
+      },
+      {
+        "type": "code",
+        "language": "bash",
+        "caption": "",
+        "code": "# ❌ Spaces in .env values\nJWT_SECRET=my secret   # WRONG — space causes bug\nJWT_SECRET=mysecret    # CORRECT\n\n# ❌ Quotes in .env\nPORT=\"5000\"   # WRONG — becomes string \"5000\"\nPORT=5000     # CORRECT"
+      },
+      {
+        "type": "read",
+        "heading": "",
+        "content": "> After changing `.env`, always **restart your Node server!**"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "npm install dotenv\nrequire('dotenv').config()\nprocess.env.YOUR_VAR\nAdd .env to .gitignore\nRestart server after .env changes\n\nNEVER commit .env to GitHub!"
+      }
+    ]
+  },
+  {
+    "id": "lesson_express_middleware",
+    "order": 8,
+    "chapter": "Zone 2: Express.js",
+    "sourceFile": "06-express-middleware.html",
+    "title": "Express Middleware",
+    "xpReward": 50,
+    "sections": [
+      {
+        "type": "read",
+        "heading": "What is Middleware?",
+        "content": "Middleware is a function that runs **between** the request and response.\nThink of it as a security checkpoint at an airport."
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "Request → [Middleware 1] → [Middleware 2] → [Route Handler] → Response\n              ↓                  ↓                 ↓\n          log request       check auth        business logic"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "function myMiddleware(req, res, next) {\n  // 1. Do something with req or res\n  console.log(`${req.method} ${req.url}`);\n\n  // 2. Either send response OR call next()\n  next();  // Pass control to the next middleware/route\n}"
+      },
+      {
+        "type": "read",
+        "heading": "Types of Middleware",
+        "content": "**1. Application-Level Middleware**"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "const express = require('express');\nconst app = express();\n\n// Runs on EVERY request\napp.use((req, res, next) => {\n  console.log(`${new Date().toISOString()} - ${req.method} ${req.url}`);\n  next();\n});\n\n// Runs only on /api routes\napp.use('/api', (req, res, next) => {\n  console.log('API request received');\n  next();\n});\n\n// Runs on specific HTTP method + path\napp.get('/special', (req, res, next) => {\n  console.log('Special route');\n  next();\n});"
+      },
+      {
+        "type": "read",
+        "heading": "",
+        "content": "**2. Built-in Middleware**"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// Parse JSON bodies (from POST/PUT requests)\napp.use(express.json());\n\n// Parse URL-encoded bodies (from HTML forms)\napp.use(express.urlencoded({ extended: true }));\n\n// Serve static files\napp.use(express.static('public'));\napp.use('/uploads', express.static('uploads'));"
+      },
+      {
+        "type": "read",
+        "heading": "",
+        "content": "**3. Third-Party Middleware**"
+      },
+      {
+        "type": "code",
+        "language": "bash",
+        "caption": "",
+        "code": "npm install morgan cors helmet compression"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "const morgan = require('morgan');\nconst cors = require('cors');\nconst helmet = require('helmet');\nconst compression = require('compression');\n\n// Logging\napp.use(morgan('dev'));  // GET /users 200 4.2ms\n\n// Security headers\napp.use(helmet());\n\n// Cross-origin requests (for React frontend)\napp.use(cors({\n  origin: 'http://localhost:5173',\n  credentials: true\n}));\n\n// Gzip compression\napp.use(compression());"
+      },
+      {
+        "type": "read",
+        "heading": "Custom Middleware Examples",
+        "content": "**Logger Middleware**"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// middleware/logger.js\nconst logger = (req, res, next) => {\n  const start = Date.now();\n\n  res.on('finish', () => {\n    const duration = Date.now() - start;\n    console.log(`${req.method} ${req.url} - ${res.statusCode} - ${duration}ms`);\n  });\n\n  next();\n};\n\napp.use(logger);"
+      },
+      {
+        "type": "read",
+        "heading": "",
+        "content": "**Auth Middleware**"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// middleware/auth.js\nconst jwt = require('jsonwebtoken');\n\nconst auth = (req, res, next) => {\n  const token = req.headers.authorization?.split(' ')[1];\n\n  if (!token) {\n    return res.status(401).json({ error: 'No token provided' });\n  }\n\n  try {\n    const decoded = jwt.verify(token, process.env.JWT_SECRET);\n    req.user = decoded;\n    next();\n  } catch (err) {\n    res.status(403).json({ error: 'Invalid token' });\n  }\n};\n\n// Use on protected routes\napp.get('/profile', auth, (req, res) => {\n  res.json({ user: req.user });\n});"
+      },
+      {
+        "type": "read",
+        "heading": "",
+        "content": "**Role-Based Middleware**"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// middleware/roles.js\nconst authorize = (...roles) => {\n  return (req, res, next) => {\n    if (!roles.includes(req.user.role)) {\n      return res.status(403).json({\n        error: `Role '${req.user.role}' not authorized for this action`\n      });\n    }\n    next();\n  };\n};\n\n// Usage: only admin can delete users\napp.delete('/users/:id', auth, authorize('admin'), async (req, res) => {\n  await User.findByIdAndDelete(req.params.id);\n  res.json({ message: 'User deleted' });\n});"
+      },
+      {
+        "type": "read",
+        "heading": "",
+        "content": "**Validation Middleware**"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// middleware/validate.js\nconst validateUser = (req, res, next) => {\n  const { name, email, password } = req.body;\n  const errors = [];\n\n  if (!name || name.length < 2)\n    errors.push('Name must be at least 2 characters');\n  if (!email || !email.includes('@'))\n    errors.push('Valid email required');\n  if (!password || password.length < 6)\n    errors.push('Password must be at least 6 characters');\n\n  if (errors.length > 0) {\n    return res.status(400).json({ errors });\n  }\n\n  next();\n};\n\napp.post('/users', validateUser, createUser);"
+      },
+      {
+        "type": "read",
+        "heading": "",
+        "content": "**Rate Limiting Middleware**"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// middleware/rateLimit.js\nconst rateLimitMap = new Map();\n\nconst rateLimit = (limit = 10, windowMs = 60 * 1000) => {\n  return (req, res, next) => {\n    const ip = req.ip;\n    const now = Date.now();\n\n    if (!rateLimitMap.has(ip)) {\n      rateLimitMap.set(ip, { count: 1, resetTime: now + windowMs });\n      return next();\n    }\n\n    const entry = rateLimitMap.get(ip);\n\n    if (now > entry.resetTime) {\n      entry.count = 1;\n      entry.resetTime = now + windowMs;\n      return next();\n    }\n\n    if (entry.count >= limit) {\n      return res.status(429).json({\n        error: `Too many requests. Try again in ${Math.ceil((entry.resetTime - now) / 1000)}s`\n      });\n    }\n\n    entry.count++;\n    next();\n  };\n};\n\napp.post('/login', rateLimit(5, 60 * 1000), loginHandler);"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// Always put error handlers LAST, after all routes\n\n// 404 Handler — Route not found\napp.use((req, res) => {\n  res.status(404).json({\n    error: `Cannot ${req.method} ${req.url} - Route not found`\n  });\n});\n\n// Global Error Handler\napp.use((err, req, res, next) => {\n  console.error(err.stack);\n\n  if (err.name === 'ValidationError') {\n    return res.status(400).json({\n      error: Object.values(err.errors).map(e => e.message)\n    });\n  }\n\n  if (err.code === 11000) {\n    return res.status(409).json({ error: 'Duplicate field value entered' });\n  }\n\n  if (err.name === 'JsonWebTokenError') {\n    return res.status(401).json({ error: 'Invalid token' });\n  }\n\n  res.status(500).json({\n    error: process.env.NODE_ENV === 'production'\n      ? 'Internal server error'\n      : err.message\n  });\n});"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// ✅ CORRECT order\napp.use(express.json());           // 1. Parse body\napp.use(morgan('dev'));            // 2. Log request\napp.use(cors());                   // 3. Handle CORS\napp.use('/api/auth', authRoutes);  // 4. Routes\napp.use(notFoundHandler);          // 5. 404 handler\napp.use(errorHandler);             // 6. Error handler"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// ❌ WRONG — error handler blocks routes!\napp.use(errorHandler);\napp.use('/api/users', userRoutes); // Never reaches here"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "                    ┌─────────────────────┐\n                    │      REQUEST        │\n                    └──────────┬──────────┘\n                               │\n                    ┌──────────▼──────────┐\n                    │  express.json()     │\n                    │  (parse body)       │\n                    └──────────┬──────────┘\n                               │ next()\n                    ┌──────────▼──────────┐\n                    │  morgan()           │\n                    │  (log request)      │\n                    └──────────┬──────────┘\n                               │ next()\n                    ┌──────────▼──────────┐\n                    │  auth()             │\n                    │  (verify token)     │\n                    └──────────┬──────────┘\n                               │ next()\n                    ┌──────────▼──────────┐\n                    │  route handler      │\n                    │  (business logic)   │\n                    └──────────┬──────────┘\n                               │\n                    ┌──────────▼──────────┐\n                    │      RESPONSE       │\n                    └─────────────────────┘"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "app.use(middleware)           → runs on every request\napp.get('/path', middleware)  → runs only for this route\napp.use(errorHandler)         → 4 parameters, must be last\n\nCommon middleware order:\n1. express.json()\n2. Third-party (cors, helmet, morgan)\n3. Custom auth middleware\n4. Routes\n5. 404 handler\n6. Error handler"
+      }
+    ]
+  },
+  {
+    "id": "lesson_express_upload",
+    "order": 9,
+    "chapter": "Chapter 3: File & Upload",
+    "sourceFile": "nodejs_uploadfiles.html",
+    "title": "Uploading Files",
+    "xpReward": 60,
+    "sections": [
+      {
+        "type": "code",
+        "language": "bash",
+        "caption": "",
+        "code": "npm install multer"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "const express = require('express');\nconst multer  = require('multer');\nconst path    = require('path');\nconst fs      = require('fs');\n\nconst app = express();\n\n// Ensure uploads dir\nif (!fs.existsSync('uploads')) fs.mkdirSync('uploads');\n\n// Storage config\nconst storage = multer.diskStorage({\n  destination: (req, file, cb) => cb(null, 'uploads/'),\n  filename:    (req, file, cb) => {\n    const ext = path.extname(file.originalname);\n    cb(null, `${Date.now()}-${Math.random().toString(36).slice(2)}${ext}`);\n  }\n});\n\n// File filter\nconst fileFilter = (req, file, cb) => {\n  const allowed = ['image/jpeg', 'image/png', 'image/webp'];\n  cb(null, allowed.includes(file.mimetype));\n};\n\nconst upload = multer({\n  storage,\n  fileFilter,\n  limits: { fileSize: 5 * 1024 * 1024 }  // 5MB\n});"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// Single file\napp.post('/upload/avatar', upload.single('avatar'), (req, res) => {\n  if (!req.file) return res.status(400).json({ error: 'No file sent' });\n  res.json({ url: `/uploads/${req.file.filename}` });\n});\n\n// Multiple files\napp.post('/upload/gallery', upload.array('images', 10), (req, res) => {\n  const urls = req.files.map(f => `/uploads/${f.filename}`);\n  res.json({ urls });\n});\n\n// Serve uploads\napp.use('/uploads', express.static('uploads'));"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "app.post('/upload', upload.single('file'), (req, res) => {\n  res.json({ ok: true });\n});\n\n// Multer error middleware\napp.use((err, req, res, next) => {\n  if (err instanceof multer.MulterError) {\n    if (err.code === 'LIMIT_FILE_SIZE') {\n      return res.status(400).json({ error: 'File too large (max 5MB)' });\n    }\n  }\n  res.status(500).json({ error: err.message });\n});"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// React / vanilla JS\nconst formData = new FormData();\nformData.append('avatar', fileInput.files[0]);\n\nconst response = await fetch('/upload/avatar', {\n  method: 'POST',\n  body: formData\n  // Don't set Content-Type — browser sets it with boundary\n});\nconst { url } = await response.json();"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "multer({ storage, fileFilter, limits })\nupload.single('field')    → req.file\nupload.array('field', n)  → req.files\napp.use('/uploads', express.static('uploads'))"
+      },
+      {
+        "type": "tryit",
+        "instruction": "Simulate a file upload object and print the filename",
+        "starterCode": "const uploadedFile = {\n  name: \"profile.png\",\n  size: 24000,\n  type: \"image/png\"\n};\nconsole.log(uploadedFile.name);\n",
+        "hints": [
+          "Access uploadedFile.name"
+        ],
+        "expectedOutput": "profile.png",
+        "checkStrategy": "strict",
+        "checkValue": "profile.png"
+      },
+      {
+        "type": "challenge",
+        "title": "LESSON CHALLENGE",
+        "description": "Print \"File accepted\" if the file type starts with \"image/\", otherwise \"File rejected\".",
+        "starterCode": "const file = { name: \"photo.jpg\", type: \"image/jpeg\" };\n// Print \"File accepted\" or \"File rejected\"\n",
+        "hints": [
+          "file.type.startsWith(\"image/\")"
+        ],
+        "solution": "const file = { name:\"photo.jpg\", type:\"image/jpeg\" };\nconsole.log(file.type.startsWith(\"image/\") ? \"File accepted\" : \"File rejected\");",
+        "checkStrategy": "strict",
+        "checkValue": "File accepted"
+      }
+    ]
+  },
+  {
+    "id": "lesson_express_events",
+    "order": 10,
+    "chapter": "Chapter 4: Events",
+    "sourceFile": "nodejs_events.html",
+    "title": "Events & EventEmitter",
+    "xpReward": 60,
+    "sections": [
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "const EventEmitter = require('events');\n\n// Global app event bus\nconst appEvents = new EventEmitter();\nmodule.exports = appEvents;"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// Without events (tightly coupled)\napp.post('/users', async (req, res) => {\n  const user = await User.create(req.body);\n  await sendWelcomeEmail(user.email);   // ← tightly coupled\n  await updateAnalytics('new_user');     // ← tightly coupled\n  res.status(201).json(user);\n});\n\n// With events (loosely coupled)\napp.post('/users', async (req, res) => {\n  const user = await User.create(req.body);\n  appEvents.emit('user:created', user);  // fire and forget\n  res.status(201).json(user);\n});\n\n// Separate listeners — don't block the response\nappEvents.on('user:created', async (user) => {\n  await sendWelcomeEmail(user.email);\n});\n\nappEvents.on('user:created', async (user) => {\n  await updateAnalytics('new_user');\n});"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "POST /users\n     │\n     ▼\nCreate user in DB\n     │\n     ▼\nemit('user:created', user)\n     │\n   ┌─┴─────────────────┐\n   ▼                   ▼\nSend email         Log analytics\n(async)            (async)\n     │\n     ▼\nres.json(user)  ← already returned!"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "const appEvents = require('./events');\n\n// Central logger listener\nappEvents.on('log', ({ level, message }) => {\n  const time = new Date().toISOString();\n  console.log(`[${time}] [${level.toUpperCase()}] ${message}`);\n});\n\n// Emit from anywhere\nappEvents.emit('log', { level: 'info', message: 'User logged in' });\nappEvents.emit('log', { level: 'error', message: 'DB connection failed' });"
+      },
+      {
+        "type": "code",
+        "language": "bash",
+        "caption": "",
+        "code": "npm install socket.io"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "const http = require('http');\nconst { Server } = require('socket.io');\n\nconst server = http.createServer(app);\nconst io = new Server(server, {\n  cors: { origin: 'http://localhost:3000' }\n});\n\nio.on('connection', (socket) => {\n  console.log('User connected:', socket.id);\n\n  socket.on('message', (data) => {\n    io.emit('message', data);  // broadcast to all\n  });\n\n  socket.on('disconnect', () => {\n    console.log('User disconnected');\n  });\n});\n\nserver.listen(3000);"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "EventEmitter           → decouple side effects\nappEvents.emit(event)  → fire event\nappEvents.on(event)    → listen to event\nsocket.io              → real-time browser events"
+      },
+      {
+        "type": "tryit",
+        "instruction": "Create an EventEmitter, listen for an event, and emit it",
+        "starterCode": "const EventEmitter = require(\"events\");\nconst emitter = new EventEmitter();\n\nemitter.on(\"greet\", (name) => {\n  console.log(\"Hello, \" + name + \"!\");\n});\n\nemitter.emit(\"greet\", \"World\");\n",
+        "hints": [
+          ".on(event, fn) registers a listener",
+          ".emit(event, ...args) fires it"
+        ],
+        "expectedOutput": "Hello, World!",
+        "checkStrategy": "strict",
+        "checkValue": "Hello, World!"
+      },
+      {
+        "type": "challenge",
+        "title": "LESSON CHALLENGE",
+        "description": "Create an event called \"done\" that prints \"Task complete\" when emitted.",
+        "starterCode": "const EventEmitter = require(\"events\");\nconst emitter = new EventEmitter();\n\n// Register \"done\" event and emit it\n",
+        "hints": [
+          "emitter.on(\"done\", fn)",
+          "emitter.emit(\"done\")"
+        ],
+        "solution": "const EventEmitter = require(\"events\");\nconst em = new EventEmitter();\nem.on(\"done\", () => console.log(\"Task complete\"));\nem.emit(\"done\");",
+        "checkStrategy": "strict",
+        "checkValue": "Task complete"
+      }
+    ]
+  },
+  {
+    "id": "lesson_express_email",
+    "order": 11,
+    "chapter": "Chapter 5: Real-World",
+    "sourceFile": "nodejs_email.html",
+    "title": "Sending Email",
+    "xpReward": 60,
+    "sections": [
+      {
+        "type": "code",
+        "language": "bash",
+        "caption": "",
+        "code": "npm install nodemailer dotenv"
+      },
+      {
+        "type": "code",
+        "language": "bash",
+        "caption": "",
+        "code": "# .env\nEMAIL_USER=myapp@gmail.com\nEMAIL_PASS=xxxx xxxx xxxx xxxx   # Gmail App Password"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// utils/emailService.js\nconst nodemailer = require('nodemailer');\n\nconst transporter = nodemailer.createTransport({\n  service: 'gmail',\n  auth: {\n    user: process.env.EMAIL_USER,\n    pass: process.env.EMAIL_PASS\n  }\n});\n\nconst sendEmail = async ({ to, subject, html }) => {\n  return transporter.sendMail({\n    from: `\"My App\" <${process.env.EMAIL_USER}>`,\n    to,\n    subject,\n    html\n  });\n};\n\nmodule.exports = sendEmail;"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// utils/emailTemplates.js\nexports.welcomeTemplate = (name) => `\n  <div style=\"font-family:sans-serif;max-width:600px;margin:auto\">\n    <h2>Welcome, ${name}! 🎉</h2>\n    <p>Thanks for joining. You're all set up.</p>\n    <a href=\"https://myapp.com/dashboard\"\n       style=\"background:#4f46e5;color:#fff;padding:12px 24px;\n              border-radius:6px;text-decoration:none;display:inline-block\">\n      Go to Dashboard\n    </a>\n  </div>\n`;\n\nexports.resetTemplate = (link) => `\n  <div style=\"font-family:sans-serif;max-width:600px;margin:auto\">\n    <h2>Reset Your Password</h2>\n    <p>Click below (expires in 1 hour):</p>\n    <a href=\"${link}\"\n       style=\"background:#dc2626;color:#fff;padding:12px 24px;\n              border-radius:6px;text-decoration:none;display:inline-block\">\n      Reset Password\n    </a>\n    <p>If you didn't request this, ignore this email.</p>\n  </div>\n`;"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "const sendEmail = require('./utils/emailService');\nconst { welcomeTemplate, resetTemplate } = require('./utils/emailTemplates');\n\n// Register → send welcome email\napp.post('/auth/register', async (req, res) => {\n  const { name, email, password } = req.body;\n\n  const hashedPw = await bcrypt.hash(password, 10);\n  const user = await User.create({ name, email, password: hashedPw });\n\n  // Send welcome (non-blocking)\n  sendEmail({\n    to: email,\n    subject: 'Welcome to MyApp!',\n    html: welcomeTemplate(name)\n  }).catch(console.error);\n\n  res.status(201).json({ message: 'Registered! Check your email.' });\n});\n\n// Forgot password → send reset link\napp.post('/auth/forgot-password', async (req, res) => {\n  const user = await User.findOne({ email: req.body.email });\n  if (!user) return res.json({ message: 'If that email exists, we sent a link.' });\n\n  const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET, { expiresIn: '1h' });\n  const resetLink = `https://myapp.com/reset-password?token=${token}`;\n\n  await sendEmail({\n    to: user.email,\n    subject: 'Password Reset Request',\n    html: resetTemplate(resetLink)\n  });\n\n  res.json({ message: 'Reset link sent!' });\n});"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// For high volume → use a queue (Bull/BullMQ)\n// Simple fire-and-forget pattern:\n\nasync function sendEmailSafe(options) {\n  try {\n    await sendEmail(options);\n    console.log(`Email sent to ${options.to}`);\n  } catch (err) {\n    console.error(`Email failed to ${options.to}:`, err.message);\n    // In production: retry, log to DB, alert monitoring\n  }\n}"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "nodemailer.createTransport({ service, auth })\ntransporter.sendMail({ from, to, subject, html })\n\nPattern:\n1. Create transporter once (module level)\n2. Export sendEmail() helper\n3. Call from routes, don't await if non-critical\n4. Always catch errors"
+      },
+      {
+        "type": "tryit",
+        "instruction": "Build and log a mail options object",
+        "starterCode": "const mail = {\n  from: \"app@mernquest.com\",\n  to: \"user@example.com\",\n  subject: \"Welcome!\",\n  text: \"Thanks for joining MERN Quest.\"\n};\nconsole.log(mail.subject);\n",
+        "hints": [
+          "mail.subject gives you the subject line"
+        ],
+        "expectedOutput": "Welcome!",
+        "checkStrategy": "strict",
+        "checkValue": "Welcome!"
+      },
+      {
+        "type": "challenge",
+        "title": "LESSON CHALLENGE",
+        "description": "Print the recipient from a mail options object where to is \"hero@quest.com\".",
+        "starterCode": "const mail = { from:\"app@app.com\", to:\"hero@quest.com\", subject:\"Hi\", text:\"Hello\" };\n// Print the recipient\n",
+        "hints": [
+          "mail.to"
+        ],
+        "solution": "const mail = { from:\"app@app.com\", to:\"hero@quest.com\", subject:\"Hi\", text:\"Hello\" };\nconsole.log(mail.to);",
+        "checkStrategy": "strict",
+        "checkValue": "hero@quest.com"
+      }
+    ]
+  }
+]

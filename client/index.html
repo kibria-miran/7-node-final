@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MERN Quest — The RPG Protocol</title>
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=VT323&family=Playfair+Display:wght@400;700;900&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="hero-select-screen" class="hidden">
+  <div id="hero-banner">
+    <pre id="ascii-logo">
+╔════════════════════════════════╗
+║    ~ ~ MERN QUEST ~ ~          ║
+║  The RPG Protocol  ·  v2.0     ║
+╚════════════════════════════════╝
+    </pre>
+    <div class="hero-tagline">═══ EMBARK ON YOUR JOURNEY ═══</div>
+    <p class="hero-subtitle">Forge your path through the realms of code.</p>
+  </div>
+  <div id="hero-name-wrap">
+    <label class="hero-label">ENTER YOUR ALIAS, OPERATIVE</label>
+    <input type="text" id="hero-name-input" class="terminal-input" placeholder="e.g. Kibria" maxlength="20">
+  </div>
+  <div id="class-cards"></div>
+  <button id="start-quest-btn" class="terminal-btn" disabled>[ INITIALIZE ]</button>
+</div>
+
+<div id="app" class="hidden">
+  <div id="topbar">
+    <span id="hero-badge"></span>
+    <div id="xp-bar-wrap"><div id="xp-bar-fill"></div></div>
+    <span id="xp-label"></span>
+    <span id="streak-label"></span>
+    <span id="topbar-title">MERN QUEST</span>
+    <div id="theme-switcher">
+      <select id="theme-select" onchange="applyTheme(this.value)">
+        <option value="">🟢 Matrix</option>
+        <option value="cyberpunk">🟣 Cyberpunk</option>
+        <option value="amber">🟡 Amber CRT</option>
+        <option value="solarized">🔵 Solarized</option>
+        <option value="dracula">💜 Dracula</option>
+        <option value="synthwave">🌊 Synthwave</option>
+        <option value="nord">❄️ Nord</option>
+        <option value="newspaper">📰 Newspaper</option>
+      </select>
+    </div>
+  </div>
+
+  <div id="app-layout">
+    <div id="sidebar">
+      <div id="sidebar-hero"></div>
+      <div id="module-selector">
+        <button class="mod-btn active" data-module="nodejs"  onclick="switchModule('nodejs')">📜 NODE TOME</button>
+        <button class="mod-btn"        data-module="express" onclick="switchModule('express')">🗺️ EXPRESS ROUTE</button>
+        <button class="mod-btn"        data-module="mongodb" onclick="switchModule('mongodb')">🏛️ MONGO VAULT</button>
+        <button class="mod-btn"        data-module="react"   onclick="switchModule('react')">🔮 REACT ARCANUM</button>
+      </div>
+      <div id="module-progress"></div>
+      <div id="chapter-list"></div>
+    </div>
+
+    <div id="main-area">
+      <div id="dashboard-view">
+        <div id="zone-map"></div>
+      </div>
+
+      <div id="lesson-view" class="hidden">
+        <div id="lesson-header">
+          <span id="lesson-zone-label"></span>
+          <h1 id="lesson-title"></h1>
+          <div id="lesson-progress-wrap">
+            <div id="lesson-progress-track">
+              <div id="lesson-progress-fill"></div>
+            </div>
+            <span id="lesson-progress-label"></span>
+          </div>
+        </div>
+        <div id="section-display"></div>
+        <div id="lesson-nav">
+          <button id="back-to-dash-btn" class="terminal-btn" onclick="showDashboard()">[ ← HUB ]</button>
+          <button id="prev-btn" class="terminal-btn" onclick="prevSection()">[ ← PREV ]</button>
+          <button id="next-btn" class="terminal-btn disabled" onclick="nextSection()">[ CONTINUE → ]</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="xp-popup"></div>
+
+<div id="rankup-modal" class="hidden">
+  <div class="rankup-box">
+    <div class="rankup-title">⚔️ LEVEL UP!</div>
+    <div id="rankup-text"></div>
+    <button class="terminal-btn" onclick="closeRankUp()">[ CONTINUE ]</button>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

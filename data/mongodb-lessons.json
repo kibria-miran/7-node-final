@@ -1,0 +1,2164 @@
+[
+  {
+    "id": "lesson_mongo_getstarted",
+    "order": 1,
+    "chapter": "Chapter 1: Basics",
+    "sourceFile": "mongodb_get_started.html",
+    "title": "MongoDB Get Started",
+    "xpReward": 40,
+    "sections": [
+      {
+        "type": "read",
+        "heading": "🗃️ What Is a Database? (Start from Zero)",
+        "content": "A database is just an **organized way to store and find data permanently**.\n\nWithout a database, your data disappears when the server restarts — it's only in memory (RAM)."
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "┌──────────────────────────────────────────────────────────────┐\n│                WITHOUT vs WITH a Database                    │\n│                                                              │\n│  WITHOUT DATABASE:                                           │\n│  ┌────────────────────────────────────────────────┐          │\n│  │  const users = [                              │          │\n│  │    { name: 'Kibria', email: '...' }           │          │\n│  │  ]  // stored in memory (RAM)                 │          │\n│  │                                               │          │\n│  │  Server restarts → ALL DATA GONE! ❌          │          │\n│  │  1000 users logged in → all logged out        │          │\n│  └────────────────────────────────────────────────┘          │\n│                                                              │\n│  WITH DATABASE:                                              │\n│  ┌────────────────────────────────────────────────┐          │\n│  │  Data saved to disk → survives restarts ✅     │          │\n│  │  Power outage → data still there ✅            │          │\n│  │  Multiple servers → all share same data ✅     │          │\n│  └────────────────────────────────────────────────┘          │\n└──────────────────────────────────────────────────────────────┘"
+      },
+      {
+        "type": "read",
+        "heading": "📊 SQL vs NoSQL: Two Ways to Store Data",
+        "content": "There are two main *types* of databases. You need to understand both:"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "┌──────────────────────────────────────────────────────────────┐\n│                  SQL vs NoSQL EXPLAINED                      │\n│                                                              │\n│  SQL (like MySQL, PostgreSQL):                               │\n│  ┌────────────────────────────────────────────────┐          │\n│  │  Stores data in TABLES — like spreadsheets    │          │\n│  │                                               │          │\n│  │  users table:                                 │          │\n│  │  ┌──────┬──────────┬─────────────────────┐    │          │\n│  │  │  id  │  name    │       email         │    │          │\n│  │  ├──────┼──────────┼─────────────────────┤    │          │\n│  │  │  1   │  Kibria  │  kibria@example.com │    │          │\n│  │  │  2   │  Ahmed   │  ahmed@example.com  │    │          │\n│  │  └──────┴──────────┴─────────────────────┘    │          │\n│  │                                               │          │\n│  │  STRICT: every row must have same columns    │          │\n│  │  Can't add extra fields to just one row      │          │\n│  └────────────────────────────────────────────────┘          │\n│                                                              │\n│  NoSQL / MongoDB:                                            │\n│  ┌────────────────────────────────────────────────┐          │\n│  │  Stores data as DOCUMENTS — like JSON         │          │\n│  │                                               │          │\n│  │  users collection:                            │          │\n│  │  { name: 'Kibria', email: '...', age: 25 }   │          │\n│  │  { name: 'Ahmed', email: '...',               │          │\n│  │    skills: ['JS', 'Python'],  ← extra field! │          │\n│  │    address: { city: 'Lahore' } ← nested!     │          │\n│  │  }                                            │          │\n│  │                                               │          │\n│  │  FLEXIBLE: each document can be different    │          │\n│  │  Can have nested objects and arrays          │          │\n│  └────────────────────────────────────────────────┘          │\n└──────────────────────────────────────────────────────────────┘"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "┌──────────────────────────────────────────────────────────────┐\n│              SQL vs MONGODB TERMINOLOGY                      │\n│                                                              │\n│  Concept         SQL Word       MongoDB Word                 │\n│  ─────────────────────────────────────────────────────       │\n│  Storage unit    Table          Collection                   │\n│  Single record   Row            Document                     │\n│  Single column   Column         Field                        │\n│  Query language  SELECT         find()                       │\n│  Combine tables  JOIN           $lookup / .populate()        │\n│  Schema          Rigid (fixed)  Flexible (optional)          │\n│                                                              │\n│  DATABASE (same in both)                                     │\n│  └── COLLECTION / TABLE                                      │\n│        └── DOCUMENT / ROW                                    │\n│              └── FIELD / COLUMN                              │\n│                                                              │\n│  MongoDB Example:                                            │\n│  myapp (database)                                            │\n│  ├── users (collection)                                      │\n│  │   ├── { _id, name, email } (document)                    │\n│  │   └── { _id, name, email } (document)                    │\n│  ├── products (collection)                                   │\n│  └── orders (collection)                                     │\n└──────────────────────────────────────────────────────────────┘"
+      },
+      {
+        "type": "read",
+        "heading": "📄 What a Document Looks Like",
+        "content": "A document is just a JSON object. MongoDB adds an automatic `_id` field:"
+      },
+      {
+        "type": "code",
+        "language": "json",
+        "caption": "",
+        "code": "{\n  \"_id\": \"ObjectId('64a1f2b3c4d5e6f7a8b9c0d1')\",\n\n  \"name\": \"Kibria\",\n  \"email\": \"kibria@example.com\",\n  \"age\": 25,\n\n  \"address\": {\n    \"city\": \"Lahore\",\n    \"country\": \"Pakistan\"\n  },\n\n  \"skills\": [\"JavaScript\", \"Node.js\", \"MongoDB\"],\n\n  \"isActive\": true,\n  \"createdAt\": \"2024-01-15T10:30:00.000Z\"\n}"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "┌──────────────────────────────────────────────────────────────┐\n│                  DOCUMENT FIELD TYPES                        │\n│                                                              │\n│  \"name\": \"Kibria\"           → String                        │\n│  \"age\": 25                  → Number                        │\n│  \"isActive\": true           → Boolean                       │\n│  \"skills\": [\"JS\", \"Node\"]   → Array                         │\n│  \"address\": { \"city\": \"...\" } → Nested Object               │\n│  \"createdAt\": Date          → Date                          │\n│  \"_id\": ObjectId(...)       → MongoDB's unique ID           │\n│                                                              │\n│  The _id field is automatically generated.                   │\n│  It encodes the creation timestamp — you can                 │\n│  extract WHEN a document was created from its _id!           │\n└──────────────────────────────────────────────────────────────┘"
+      },
+      {
+        "type": "code",
+        "language": "bash",
+        "caption": "",
+        "code": "# Ubuntu / WSL\nsudo apt-get install -y mongodb-org\n\n# Start the MongoDB service (must be running for DB to work)\nsudo service mongod start\n\n# Check it's running\nsudo service mongod status\n# ● mongod.service - MongoDB Database Server\n#    Active: active (running) ✅"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "┌──────────────────────────────────────────────────────────────┐\n│               MONGODB SERVICE COMMANDS                       │\n│                                                              │\n│  sudo service mongod start   → start MongoDB                │\n│  sudo service mongod stop    → stop MongoDB                 │\n│  sudo service mongod restart → restart                      │\n│  sudo service mongod status  → check if running             │\n│                                                              │\n│  ⚠️  MongoDB must be RUNNING for your app to work!          │\n│  If your app can't connect → first check this!              │\n└──────────────────────────────────────────────────────────────┘"
+      },
+      {
+        "type": "read",
+        "heading": "🖥️ The MongoDB Shell: Talk to Your Database",
+        "content": "The MongoDB shell is a command-line tool to interact with your database directly:"
+      },
+      {
+        "type": "code",
+        "language": "bash",
+        "caption": "",
+        "code": "mongosh    # open the shell (modern version)"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "┌──────────────────────────────────────────────────────────────┐\n│                  MONGODB SHELL COMMANDS                      │\n│                                                              │\n│  $ mongosh                                                   │\n│  Current Mongosh Log ID: ...                                 │\n│  Connecting to: mongodb://127.0.0.1:27017                    │\n│                                                              │\n│  > show dbs                 ← list all databases            │\n│  admin   40 kB                                               │\n│  local   72 kB                                               │\n│                                                              │\n│  > use myapp                ← create/switch to db            │\n│  switched to db myapp                                        │\n│                                                              │\n│  > show collections         ← list tables                   │\n│  users                                                       │\n│  products                                                    │\n│                                                              │\n│  > db.users.find()          ← see all user documents        │\n│  [{ _id: ..., name: 'Kibria', ... }]                        │\n│                                                              │\n│  > exit                     ← quit shell                    │\n└──────────────────────────────────────────────────────────────┘"
+      },
+      {
+        "type": "read",
+        "heading": "🖼️ MongoDB Compass: GUI Alternative",
+        "content": "If you prefer clicking over typing, **MongoDB Compass** is a desktop app to visually browse your data:"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "┌──────────────────────────────────────────────────────────────┐\n│                  MONGODB COMPASS LAYOUT                      │\n│                                                              │\n│  Connection: mongodb://localhost:27017                       │\n│  ┌─────────────────────────────────────────────────┐         │\n│  │  ► admin                                       │         │\n│  │  ► local                                       │         │\n│  │  ▼ myapp                          ← your DB   │         │\n│  │    ├── users       ← click to browse          │         │\n│  │    ├── products                               │         │\n│  │    └── orders                                 │         │\n│  └─────────────────────────────────────────────────┘         │\n│                                                              │\n│  Click a collection → see all documents visually             │\n│  Filter, sort, add, edit, delete with a GUI                  │\n│                                                              │\n│  Download at: mongodb.com/try/download/compass               │\n└──────────────────────────────────────────────────────────────┘"
+      },
+      {
+        "type": "read",
+        "heading": "🔗 Connecting from Node.js (Preview)",
+        "content": "You'll do this properly in Zone 3 later, but here's the big picture:"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "┌──────────────────────────────────────────────────────────────┐\n│              NODE.JS ↔ MONGODB CONNECTION                    │\n│                                                              │\n│  Your Express App                  MongoDB                   │\n│  ┌──────────────────┐              ┌──────────────────┐      │\n│  │                  │              │                  │      │\n│  │  mongoose.connect│──────────────►  localhost:27017 │      │\n│  │  ('mongodb://    │              │  ┌─────────────┐ │      │\n│  │   localhost/app')│              │  │   myapp     │ │      │\n│  │                  │◄─────────────│  │  (database) │ │      │\n│  │  Now you can     │   responds   │  └─────────────┘ │      │\n│  │  find() create() │              │                  │      │\n│  │  update() etc.   │              │                  │      │\n│  └──────────────────┘              └──────────────────┘      │\n│                                                              │\n│  Mongoose = a library that makes MongoDB easier in Node.js   │\n│  Install: npm install mongoose                               │\n└──────────────────────────────────────────────────────────────┘"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "┌──────────────────────────────────────────────────────────────┐\n│                  MONGODB CHEAT SHEET                         │\n│                                                              │\n│  MongoDB = NoSQL document database                           │\n│  Document = a JSON object with a unique _id                  │\n│  Collection = a group of documents (like a table)            │\n│  Database = a group of collections                           │\n│                                                              │\n│  Start MongoDB:   sudo service mongod start                  │\n│  Open shell:      mongosh                                    │\n│  Use a database:  use myapp                                  │\n│  See collections: show collections                           │\n│  Query docs:      db.users.find()                            │\n│                                                              │\n│  SQL → MongoDB:                                              │\n│    Table      → Collection                                   │\n│    Row        → Document                                     │\n│    Column     → Field                                        │\n│    SELECT     → find()                                       │\n└──────────────────────────────────────────────────────────────┘"
+      },
+      {
+        "type": "read",
+        "heading": "",
+        "content": "> 🎯 **Next Level:** Create a Database — use and db commands in the shell!"
+      },
+      {
+        "type": "tryit",
+        "instruction": "Run the code example from this lesson",
+        "starterCode": "mongosh --version",
+        "hints": [
+          "Re-read the explanation above",
+          "Look at the code comments for clues"
+        ],
+        "expectedOutput": "",
+        "checkStrategy": "any",
+        "checkValue": ""
+      },
+      {
+        "type": "challenge",
+        "title": "LESSON CHALLENGE",
+        "description": "Apply what you learned in \"MongoDB Get Started\" — write the key pattern from memory.",
+        "starterCode": "// Start typing here...\n",
+        "hints": [
+          "Look back at the first code example in this lesson",
+          "Key idea: mongosh --version"
+        ],
+        "solution": "mongosh --version",
+        "checkStrategy": "any",
+        "checkValue": "",
+        "xpBonus": 20
+      }
+    ]
+  },
+  {
+    "id": "lesson_mongo_create_db",
+    "order": 2,
+    "chapter": "Chapter 1: Basics",
+    "sourceFile": "mongodb_mongosh_create_database.html",
+    "title": "Create a Database",
+    "xpReward": 50,
+    "sections": [
+      {
+        "type": "code",
+        "language": "bash",
+        "caption": "",
+        "code": "# In mongosh\nuse myapp        # switches to (or creates) \"myapp\" db\n                 # doesn't actually create until you insert data\n\ndb.users.insertOne({ name: \"Kibria\" })\n# Now \"myapp\" database actually exists"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// Mongoose creates the DB on first write\nmongoose.connect('mongodb://localhost:27017/myapp');\n// DB \"myapp\" created when first document is saved"
+      },
+      {
+        "type": "code",
+        "language": "bash",
+        "caption": "",
+        "code": "# mongosh\nshow dbs                     # list all databases\ndb                           # current database name\ndb.dropDatabase()            # drop current database"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// Node.js native driver\nconst { MongoClient } = require('mongodb');\nconst client = new MongoClient('mongodb://localhost:27017');\nawait client.connect();\n\nconst adminDb = client.db().admin();\nconst { databases } = await adminDb.listDatabases();\ndatabases.forEach(db => console.log(db.name));"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "✅  myapp\n✅  mern_quest\n✅  ecommerce2024\n❌  my app       ← no spaces\n❌  $myapp       ← no $ prefix\n❌  system.*     ← reserved"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "use dbname          → select/create DB (mongosh)\nmongoose.connect()  → auto-creates on first insert\nshow dbs            → list databases\ndb.dropDatabase()   → delete current DB"
+      },
+      {
+        "type": "challenge",
+        "title": "LESSON CHALLENGE",
+        "description": "Apply what you learned in \"Create a Database\" — write the key pattern from memory.",
+        "starterCode": "// Start typing here...\n",
+        "hints": [
+          "Look back at the first code example in this lesson",
+          "Review the lesson content"
+        ],
+        "solution": "",
+        "checkStrategy": "any",
+        "checkValue": "",
+        "xpBonus": 20
+      }
+    ]
+  },
+  {
+    "id": "lesson_mongo_create_coll",
+    "order": 3,
+    "chapter": "Chapter 1: Basics",
+    "sourceFile": "mongodb_mongosh_create_collection.html",
+    "title": "Create a Collection",
+    "xpReward": 50,
+    "sections": [
+      {
+        "type": "code",
+        "language": "bash",
+        "caption": "",
+        "code": "# mongosh — collection created on first insert\nuse myapp\ndb.users.insertOne({ name: \"Kibria\" })\n# \"users\" collection created automatically ✅\n\nshow collections    # users"
+      },
+      {
+        "type": "code",
+        "language": "bash",
+        "caption": "",
+        "code": "# With options\ndb.createCollection(\"orders\")\n\n# Capped collection — fixed size, auto-deletes oldest\ndb.createCollection(\"logs\", {\n  capped: true,\n  size: 5242880,    # 5MB max\n  max: 5000         # max 5000 documents\n})"
+      },
+      {
+        "type": "code",
+        "language": "bash",
+        "caption": "",
+        "code": "show collections                # list all\ndb.users.drop()                 # delete collection + all docs\ndb.users.renameCollection(\"customers\")  # rename\ndb.users.countDocuments()       # count docs\ndb.users.stats()                # stats (size, count...)"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// Model name \"User\" → collection \"users\" (lowercase + plural)\nconst User = mongoose.model('User', schema);         // → users\nconst Product = mongoose.model('Product', schema);   // → products\nconst OrderItem = mongoose.model('OrderItem', schema);// → orderitems\n\n// Custom collection name\nconst User = mongoose.model('User', schema, 'my_users');"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "const db = client.db('myapp');\n\n// Create\nawait db.createCollection('products');\n\n// List\nconst cols = await db.listCollections().toArray();\ncols.forEach(c => console.log(c.name));\n\n// Drop\nawait db.collection('products').drop();"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "Collections auto-created on first insert\ndb.createCollection('name')         → explicit creation\ndb.createCollection('logs', {...})  → with options (capped)\ndb.collectionName.drop()            → delete collection\nmongoose model 'User' → 'users' collection"
+      },
+      {
+        "type": "tryit",
+        "instruction": "Run the code example from this lesson",
+        "starterCode": "db.createCollection(\"posts\")",
+        "hints": [
+          "Re-read the explanation above",
+          "Look at the code comments for clues"
+        ],
+        "expectedOutput": "",
+        "checkStrategy": "any",
+        "checkValue": ""
+      },
+      {
+        "type": "challenge",
+        "title": "LESSON CHALLENGE",
+        "description": "Apply what you learned in \"Create a Collection\" — write the key pattern from memory.",
+        "starterCode": "// Start typing here...\n",
+        "hints": [
+          "Look back at the first code example in this lesson",
+          "Key idea: db.createCollection(\"posts\")"
+        ],
+        "solution": "db.createCollection(\"posts\")",
+        "checkStrategy": "any",
+        "checkValue": "",
+        "xpBonus": 20
+      }
+    ]
+  },
+  {
+    "id": "lesson_mongo_insert",
+    "order": 4,
+    "chapter": "Chapter 2: CRUD",
+    "sourceFile": "mongodb_mongosh_insert.html",
+    "title": "Insert Documents",
+    "xpReward": 50,
+    "sections": [
+      {
+        "type": "code",
+        "language": "bash",
+        "caption": "",
+        "code": "# mongosh\ndb.users.insertOne({\n  name: \"Kibria\",\n  email: \"kibria@example.com\",\n  age: 25,\n  skills: [\"JavaScript\", \"Node.js\"],\n  address: { city: \"Lahore\", country: \"Pakistan\" }\n})\n\n# Result:\n# { acknowledged: true, insertedId: ObjectId('64a...') }"
+      },
+      {
+        "type": "code",
+        "language": "bash",
+        "caption": "",
+        "code": "db.users.insertMany([\n  { name: \"Alice\", age: 28, role: \"admin\" },\n  { name: \"Bob\",   age: 32, role: \"user\" },\n  { name: \"Carol\", age: 24, role: \"user\" }\n])\n\n# Result:\n# { acknowledged: true, insertedCount: 3, insertedIds: {...} }"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// Single\nconst user = await User.create({\n  name: \"Kibria\",\n  email: \"kibria@example.com\"\n});\nconsole.log(user._id);   // ObjectId\n\n// Multiple\nconst users = await User.insertMany([\n  { name: \"Alice\", email: \"alice@example.com\" },\n  { name: \"Bob\",   email: \"bob@example.com\" }\n]);"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// MongoDB auto-generates _id if not provided\n{ _id: ObjectId(\"64a1f2b3c4d5e6f7a8b9c0d1\") }\n\n// You can provide your own _id\ndb.products.insertOne({ _id: \"sku-001\", name: \"Shoe\", price: 50 })\n\n// ObjectId has embedded timestamp\nconst id = new mongoose.Types.ObjectId();\nid.getTimestamp()   // creation date!"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// By default insertMany stops on first error (ordered: true)\nawait User.insertMany(docs, { ordered: false });\n// ordered: false → continue inserting even if some fail\n// good for bulk imports where some might be duplicates"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// Store related data inside the document\nawait Product.create({\n  name: \"Laptop\",\n  price: 999,\n  specs: {             // ← embedded document\n    ram: \"16GB\",\n    storage: \"512GB SSD\",\n    cpu: \"Intel i7\"\n  },\n  tags: [\"electronics\", \"computers\"]  // ← array\n});"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "app.post('/products', async (req, res) => {\n  try {\n    const product = await Product.create(req.body);\n    res.status(201).json(product);\n  } catch (err) {\n    if (err.code === 11000) {\n      return res.status(409).json({ error: 'Duplicate key' });\n    }\n    res.status(400).json({ error: err.message });\n  }\n});"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "insertOne({ ... })      → insert one document\ninsertMany([{ }, { }])  → insert multiple\nUser.create({ ... })    → mongoose insert\n_id auto-generated      → ObjectId (unique)"
+      },
+      {
+        "type": "tryit",
+        "instruction": "Run the code example from this lesson",
+        "starterCode": "db.posts.insertOne({\n  title: \"Post Title 1\",\n  body: \"Body of post.\",\n  category: \"News\",\n  likes: 1,\n  tags: [\"news\", \"events\"],\n  date: Date()\n})",
+        "hints": [
+          "Re-read the explanation above",
+          "Look at the code comments for clues"
+        ],
+        "expectedOutput": "",
+        "checkStrategy": "any",
+        "checkValue": ""
+      },
+      {
+        "type": "challenge",
+        "title": "LESSON CHALLENGE",
+        "description": "Apply what you learned in \"Insert Documents\" — write the key pattern from memory.",
+        "starterCode": "// Start typing here...\n",
+        "hints": [
+          "Look back at the first code example in this lesson",
+          "Key idea: db.posts.insertOne({"
+        ],
+        "solution": "db.posts.insertOne({\n  title: \"Post Title 1\",\n  body: \"Body of post.\",\n  category: \"News\",\n  likes: 1,\n  tags: [\"news\", \"events\"],\n  date: Date()\n})",
+        "checkStrategy": "any",
+        "checkValue": "",
+        "xpBonus": 20
+      }
+    ]
+  },
+  {
+    "id": "lesson_mongo_find",
+    "order": 5,
+    "chapter": "Chapter 2: CRUD",
+    "sourceFile": "mongodb_mongosh_find.html",
+    "title": "Find Documents",
+    "xpReward": 50,
+    "sections": [
+      {
+        "type": "code",
+        "language": "bash",
+        "caption": "",
+        "code": "# mongosh\n\n# All documents\ndb.users.find()\n\n# With filter\ndb.users.find({ role: \"admin\" })\n\n# Pretty print\ndb.users.find().pretty()\n\n# Find one\ndb.users.findOne({ email: \"kibria@example.com\" })"
+      },
+      {
+        "type": "code",
+        "language": "bash",
+        "caption": "",
+        "code": "# Second argument = projection: 1=include, 0=exclude\ndb.users.find({}, { name: 1, email: 1 })\n# Shows: _id, name, email\n\ndb.users.find({}, { password: 0 })\n# Shows everything EXCEPT password\n\n# _id excluded\ndb.users.find({}, { name: 1, _id: 0 })"
+      },
+      {
+        "type": "code",
+        "language": "bash",
+        "caption": "",
+        "code": "# Exact match\ndb.users.find({ age: 25 })\n\n# Comparison\ndb.users.find({ age: { $gt: 18 } })\ndb.users.find({ age: { $gte: 18, $lte: 30 } })\n\n# In array\ndb.users.find({ role: { $in: [\"admin\", \"moderator\"] } })\n\n# Regex (pattern match)\ndb.users.find({ name: /kibria/i })"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// All\nconst users = await User.find();\n\n// With filter\nconst admins = await User.find({ role: 'admin' });\n\n// Projection\nconst users = await User.find().select('name email -_id');\n\n// findOne\nconst user = await User.findOne({ email: 'test@test.com' });\n\n// findById\nconst user = await User.findById('64a1f2...');"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "const users = await User\n  .find({ isActive: true })     // filter\n  .select('name email role')    // fields\n  .sort({ createdAt: -1 })      // newest first\n  .limit(10)                    // max 10\n  .skip(20)                     // page offset\n  .lean();                      // plain JS object (faster)"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// Without .lean() → Mongoose document (with methods)\n// With .lean()    → plain JS object (2-3x faster for reads)\n\nconst users = await User.find().lean();\n// users are plain objects, not Mongoose documents\n// can't call user.save() but much faster for API responses"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "const total = await User.countDocuments({ isActive: true });\nconst all   = await User.countDocuments();"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// GET /users\napp.get('/users', async (req, res) => {\n  const users = await User.find().select('-password').lean();\n  res.json(users);\n});\n\n// GET /users/:id\napp.get('/users/:id', async (req, res) => {\n  const user = await User.findById(req.params.id).select('-password');\n  if (!user) return res.status(404).json({ error: 'User not found' });\n  res.json(user);\n});"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "find()                   → all documents\nfind({ key: val })       → filtered\nfindOne({ key: val })    → first match\nfindById(id)             → by _id\n.select('f1 f2 -f3')     → include/exclude fields\n.lean()                  → plain JS (faster)\ncountDocuments()         → count"
+      },
+      {
+        "type": "tryit",
+        "instruction": "Run the code example from this lesson",
+        "starterCode": "db.posts.findOne()",
+        "hints": [
+          "Re-read the explanation above",
+          "Look at the code comments for clues"
+        ],
+        "expectedOutput": "",
+        "checkStrategy": "any",
+        "checkValue": ""
+      },
+      {
+        "type": "challenge",
+        "title": "LESSON CHALLENGE",
+        "description": "Apply what you learned in \"Find Documents\" — write the key pattern from memory.",
+        "starterCode": "// Start typing here...\n",
+        "hints": [
+          "Look back at the first code example in this lesson",
+          "Key idea: db.posts.findOne()"
+        ],
+        "solution": "db.posts.findOne()",
+        "checkStrategy": "any",
+        "checkValue": "",
+        "xpBonus": 20
+      }
+    ]
+  },
+  {
+    "id": "lesson_mongo_query_ops",
+    "order": 6,
+    "chapter": "Chapter 2: CRUD",
+    "sourceFile": "mongodb_query_operators.html",
+    "title": "Query Operators",
+    "xpReward": 60,
+    "sections": [
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// $eq — equals (same as { field: value })\nUser.find({ age: { $eq: 25 } })\nUser.find({ age: 25 })            // shorthand\n\n// $ne — not equal\nUser.find({ status: { $ne: 'banned' } })\n\n// $gt / $gte — greater than / greater than or equal\nUser.find({ age: { $gt: 18 } })\nUser.find({ price: { $gte: 10, $lte: 100 } })\n\n// $lt / $lte — less than / less than or equal\nUser.find({ stock: { $lt: 5 } })\n\n// $in — value in array\nUser.find({ role: { $in: ['admin', 'moderator'] } })\n\n// $nin — value NOT in array\nUser.find({ status: { $nin: ['banned', 'inactive'] } })"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// $and — both conditions must match\nUser.find({\n  $and: [\n    { age: { $gte: 18 } },\n    { isActive: true }\n  ]\n})\n// Same as:\nUser.find({ age: { $gte: 18 }, isActive: true })\n\n// $or — either condition\nUser.find({\n  $or: [\n    { role: 'admin' },\n    { role: 'moderator' }\n  ]\n})\n\n// $not — inverts condition\nUser.find({ age: { $not: { $gt: 18 } } })\n\n// $nor — neither condition\nUser.find({\n  $nor: [\n    { isActive: false },\n    { isBanned: true }\n  ]\n})"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// $exists — field exists\nUser.find({ phone: { $exists: true } })\nUser.find({ phone: { $exists: false } })  // field missing\n\n// $type — field type\nUser.find({ age: { $type: 'number' } })\nUser.find({ tags: { $type: 'array' } })"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// Match if array contains a value\nPost.find({ tags: 'nodejs' })\n\n// $all — contains ALL values\nPost.find({ tags: { $all: ['nodejs', 'express'] } })\n\n// $elemMatch — at least one element matches condition\nOrder.find({\n  items: {\n    $elemMatch: { price: { $gt: 50 }, qty: { $gte: 2 } }\n  }\n})\n\n// $size — array has exact length\nPost.find({ tags: { $size: 3 } })"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// Regex — pattern matching\nUser.find({ name: /kibria/i })               // contains, case-insensitive\nUser.find({ name: { $regex: '^A' } })        // starts with A\nUser.find({ email: { $regex: '@gmail.com$' } }) // ends with @gmail.com\n\n// $text search (requires text index)\nawait User.collection.createIndex({ bio: 'text' });\nUser.find({ $text: { $search: 'developer javascript' } })"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// Search products: in category, price range, in stock, name match\napp.get('/products', async (req, res) => {\n  const { q, category, minPrice, maxPrice } = req.query;\n\n  const filter = { isActive: true };\n\n  if (q)        filter.name     = { $regex: q, $options: 'i' };\n  if (category) filter.category = category;\n  if (minPrice || maxPrice) {\n    filter.price = {};\n    if (minPrice) filter.price.$gte = +minPrice;\n    if (maxPrice) filter.price.$lte = +maxPrice;\n  }\n\n  const products = await Product.find(filter)\n    .select('name price category image')\n    .sort({ price: 1 })\n    .limit(20)\n    .lean();\n\n  res.json(products);\n});"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "Comparison:  $eq $ne $gt $gte $lt $lte $in $nin\nLogical:     $and $or $not $nor\nElement:     $exists $type\nArray:       $all $elemMatch $size\nString:      $regex"
+      },
+      {
+        "type": "challenge",
+        "title": "LESSON CHALLENGE",
+        "description": "Apply what you learned in \"Query Operators\" — write the key pattern from memory.",
+        "starterCode": "// Start typing here...\n",
+        "hints": [
+          "Look back at the first code example in this lesson",
+          "Review the lesson content"
+        ],
+        "solution": "",
+        "checkStrategy": "any",
+        "checkValue": "",
+        "xpBonus": 20
+      }
+    ]
+  },
+  {
+    "id": "lesson_mongo_update",
+    "order": 7,
+    "chapter": "Chapter 2: CRUD",
+    "sourceFile": "mongodb_mongosh_update.html",
+    "title": "Update Documents",
+    "xpReward": 60,
+    "sections": [
+      {
+        "type": "code",
+        "language": "bash",
+        "caption": "",
+        "code": "# mongosh\n\n# Update ONE document\ndb.users.updateOne(\n  { _id: ObjectId(\"64a...\") },     # filter\n  { $set: { name: \"New Name\" } }   # update\n)\n\n# Update MANY documents\ndb.users.updateMany(\n  { isActive: false },\n  { $set: { deletedAt: new Date() } }\n)\n\n# Find and return updated document\ndb.users.findOneAndUpdate(\n  { email: \"user@test.com\" },\n  { $set: { role: \"admin\" } },\n  { returnDocument: \"after\" }      # return updated version\n)"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// $set — set field values\n{ $set: { name: \"New Name\", age: 26 } }\n\n// $unset — remove a field\n{ $unset: { tempToken: \"\" } }\n\n// $inc — increment / decrement\n{ $inc: { loginCount: 1 } }       // increment by 1\n{ $inc: { balance: -50 } }        // decrement by 50\n\n// $mul — multiply\n{ $mul: { price: 1.1 } }          // increase price 10%\n\n// $rename — rename field\n{ $rename: { \"fname\": \"firstName\" } }\n\n// $currentDate — set to current date\n{ $currentDate: { updatedAt: true } }\n\n// $min / $max — update only if lower/higher than current\n{ $min: { lowestPrice: 45 } }     // set if 45 < current value\n{ $max: { highScore: 9900 } }     // set if 9900 > current value"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// $push — add to array\n{ $push: { tags: \"nodejs\" } }\n\n// $push with $each — add multiple\n{ $push: { tags: { $each: [\"nodejs\", \"express\"] } } }\n\n// $addToSet — add only if not exists (no duplicates)\n{ $addToSet: { tags: \"nodejs\" } }\n\n// $pull — remove matching value from array\n{ $pull: { tags: \"nodejs\" } }\n\n// $pop — remove first (-1) or last (1) element\n{ $pop: { tags: 1 } }    // remove last\n{ $pop: { tags: -1 } }   // remove first"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// findByIdAndUpdate\nconst user = await User.findByIdAndUpdate(\n  userId,\n  { $set: { name: \"New Name\" } },\n  { new: true, runValidators: true }\n  // new: true → return updated doc (default: old doc)\n  // runValidators → validate against schema\n);\n\n// findOneAndUpdate\nconst user = await User.findOneAndUpdate(\n  { email: req.body.email },\n  { $inc: { loginCount: 1 }, $set: { lastLogin: new Date() } },\n  { new: true }\n);\n\n// updateMany\nconst result = await User.updateMany(\n  { trialExpired: true },\n  { $set: { plan: 'free', isActive: false } }\n);\nconsole.log(result.modifiedCount);  // how many updated"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// Insert if not exists, update if exists\nawait User.findOneAndUpdate(\n  { email: \"user@example.com\" },\n  {\n    $set: { name: \"User\" },\n    $setOnInsert: { createdAt: new Date() }\n  },\n  { upsert: true, new: true }\n);"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// PUT /users/:id — full update\napp.put('/users/:id', async (req, res) => {\n  const user = await User.findByIdAndUpdate(\n    req.params.id,\n    req.body,\n    { new: true, runValidators: true }\n  );\n  if (!user) return res.status(404).json({ error: 'Not found' });\n  res.json(user);\n});\n\n// PATCH /users/:id — partial update\napp.patch('/users/:id', async (req, res) => {\n  const user = await User.findByIdAndUpdate(\n    req.params.id,\n    { $set: req.body },\n    { new: true, runValidators: true }\n  );\n  if (!user) return res.status(404).json({ error: 'Not found' });\n  res.json(user);\n});"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "$set      → set field\n$unset    → remove field\n$inc      → increment/decrement\n$push     → add to array\n$pull     → remove from array\n$addToSet → add to array if unique\n\nfindByIdAndUpdate(id, update, { new: true })\nupdateMany({ filter }, { $set: { ... } })"
+      },
+      {
+        "type": "tryit",
+        "instruction": "Run the code example from this lesson",
+        "starterCode": "db.posts.find( { title: \"Post Title 1\" } )",
+        "hints": [
+          "Re-read the explanation above",
+          "Look at the code comments for clues"
+        ],
+        "expectedOutput": "",
+        "checkStrategy": "any",
+        "checkValue": ""
+      },
+      {
+        "type": "challenge",
+        "title": "LESSON CHALLENGE",
+        "description": "Apply what you learned in \"Update Documents\" — write the key pattern from memory.",
+        "starterCode": "// Start typing here...\n",
+        "hints": [
+          "Look back at the first code example in this lesson",
+          "Key idea: db.posts.find( { title: \"Post Title 1\" } )"
+        ],
+        "solution": "db.posts.find( { title: \"Post Title 1\" } )",
+        "checkStrategy": "any",
+        "checkValue": "",
+        "xpBonus": 20
+      }
+    ]
+  },
+  {
+    "id": "lesson_mongo_update_ops",
+    "order": 8,
+    "chapter": "Chapter 2: CRUD",
+    "sourceFile": "mongodb_update_operators.html",
+    "title": "Update Operators",
+    "xpReward": 60,
+    "sections": [
+      {
+        "type": "read",
+        "heading": "All Update Operators Reference",
+        "content": "**Field Update Operators**"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// $set — add or overwrite fields\nawait Product.updateOne({ _id: id }, {\n  $set: {\n    name: \"New Name\",\n    \"specs.ram\": \"32GB\",    // ← dot notation for nested\n    updatedAt: new Date()\n  }\n});\n\n// $unset — delete fields\nawait User.updateOne({ _id: id }, {\n  $unset: {\n    resetToken: \"\",      // value doesn't matter, field is deleted\n    resetExpiry: \"\"\n  }\n});\n\n// $inc — increment/decrement numbers\nawait Post.updateOne({ _id: id }, {\n  $inc: {\n    views: 1,         // views + 1\n    likes: 1,\n    balance: -100     // balance - 100\n  }\n});\n\n// $mul — multiply\nawait Product.updateOne({ _id: id }, {\n  $mul: { price: 0.9 }   // 10% discount\n});\n\n// $min / $max — conditional update\nawait Game.updateOne({ _id: id }, {\n  $max: { highScore: newScore }  // only updates if newScore > current\n});\n\n// $rename — rename a field\nawait User.updateMany({}, {\n  $rename: { \"fname\": \"firstName\", \"lname\": \"lastName\" }\n});"
+      },
+      {
+        "type": "read",
+        "heading": "",
+        "content": "**Array Update Operators**"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// $push — append to array\nawait Post.updateOne({ _id: id }, {\n  $push: { comments: { user: \"Alice\", text: \"Great post!\" } }\n});\n\n// $push with modifiers\nawait User.updateOne({ _id: id }, {\n  $push: {\n    recentSearches: {\n      $each: [\"nodejs\", \"express\"],   // add multiple\n      $slice: -10,                     // keep last 10 only\n      $position: 0                     // add at beginning\n    }\n  }\n});\n\n// $addToSet — add only if not in array (like a Set)\nawait User.updateOne({ _id: id }, {\n  $addToSet: { roles: \"moderator\" }\n});\n\n// $pull — remove elements matching condition\nawait Post.updateOne({ _id: id }, {\n  $pull: { tags: \"draft\" }\n});\n\n// Remove objects from array matching condition\nawait Order.updateOne({ _id: id }, {\n  $pull: { items: { productId: \"abc123\" } }\n});\n\n// $pop — remove first or last\nawait User.updateOne({ _id: id }, {\n  $pop: { notifications: -1 }  // remove oldest (first)\n});"
+      },
+      {
+        "type": "read",
+        "heading": "",
+        "content": "**Positional Operators**"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// $ — update first matching array element\nawait Order.updateOne(\n  { _id: orderId, \"items.productId\": \"abc\" },\n  { $set: { \"items.$.qty\": 3 } }  // update matched item's qty\n);\n\n// $[] — update all array elements\nawait Post.updateOne({ _id: id }, {\n  $set: { \"comments.$[].approved\": true }  // approve all comments\n});\n\n// $[identifier] — filtered array update\nawait Post.updateOne(\n  { _id: id },\n  { $set: { \"comments.$[elem].approved\": true } },\n  { arrayFilters: [{ \"elem.userId\": userId }] }\n);"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// Track last 5 logins\nawait User.findByIdAndUpdate(userId, {\n  $push: {\n    loginHistory: {\n      $each: [{ ip: req.ip, time: new Date() }],\n      $slice: -5   // keep last 5 entries\n    }\n  }\n});\n\n// Like/unlike a post\nconst post = await Post.findById(postId);\nconst hasLiked = post.likedBy.includes(userId);\n\nawait Post.findByIdAndUpdate(postId, hasLiked\n  ? { $pull: { likedBy: userId }, $inc: { likes: -1 } }\n  : { $addToSet: { likedBy: userId }, $inc: { likes: 1 } }\n);"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "Field:  $set $unset $inc $mul $min $max $rename\nArray:  $push $pull $addToSet $pop\nArray+: $each $slice $position $[elem]"
+      },
+      {
+        "type": "challenge",
+        "title": "LESSON CHALLENGE",
+        "description": "Apply what you learned in \"Update Operators\" — write the key pattern from memory.",
+        "starterCode": "// Start typing here...\n",
+        "hints": [
+          "Look back at the first code example in this lesson",
+          "Review the lesson content"
+        ],
+        "solution": "",
+        "checkStrategy": "any",
+        "checkValue": "",
+        "xpBonus": 20
+      }
+    ]
+  },
+  {
+    "id": "lesson_mongo_delete",
+    "order": 9,
+    "chapter": "Chapter 2: CRUD",
+    "sourceFile": "mongodb_mongosh_delete.html",
+    "title": "Delete Documents",
+    "xpReward": 60,
+    "sections": [
+      {
+        "type": "code",
+        "language": "bash",
+        "caption": "",
+        "code": "# mongosh\n\n# Delete one document\ndb.users.deleteOne({ _id: ObjectId(\"64a...\") })\n# { acknowledged: true, deletedCount: 1 }\n\n# Delete all matching\ndb.users.deleteMany({ isActive: false })\n# { acknowledged: true, deletedCount: 42 }\n\n# Delete ALL documents (keep collection)\ndb.users.deleteMany({})\n\n# Find, delete, and return the document\ndb.users.findOneAndDelete({ email: \"user@test.com\" })"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// Delete by ID (most common)\nconst deleted = await User.findByIdAndDelete(req.params.id);\nif (!deleted) return res.status(404).json({ error: 'Not found' });\n\n// Delete one matching filter\nawait User.deleteOne({ email: \"user@example.com\" });\n\n// Delete many\nconst result = await User.deleteMany({ createdAt: { $lt: cutoffDate } });\nconsole.log(`Deleted ${result.deletedCount} old accounts`);\n\n// Find, delete, and return\nconst user = await User.findOneAndDelete({ resetToken: token });"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "app.delete('/users/:id', async (req, res) => {\n  try {\n    const user = await User.findByIdAndDelete(req.params.id);\n\n    if (!user) {\n      return res.status(404).json({ error: 'User not found' });\n    }\n\n    res.json({ message: 'User deleted', deletedUser: user });\n  } catch (err) {\n    // Invalid ObjectId format\n    if (err.name === 'CastError') {\n      return res.status(400).json({ error: 'Invalid ID format' });\n    }\n    res.status(500).json({ error: 'Server error' });\n  }\n});"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// Schema with soft delete fields\nconst userSchema = new mongoose.Schema({\n  name: String,\n  email: String,\n  isDeleted: { type: Boolean, default: false },\n  deletedAt: { type: Date, default: null }\n});\n\n// Soft delete\nasync function softDelete(userId) {\n  return User.findByIdAndUpdate(userId, {\n    isDeleted: true,\n    deletedAt: new Date()\n  });\n}\n\n// Restore\nasync function restore(userId) {\n  return User.findByIdAndUpdate(userId, {\n    isDeleted: false,\n    deletedAt: null\n  });\n}\n\n// Always filter in queries\nconst users = await User.find({ isDeleted: false });"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// userSchema — auto-exclude deleted in all find queries\nuserSchema.pre(/^find/, function(next) {\n  this.find({ isDeleted: { $ne: true } });\n  next();\n});\n\n// Now User.find() automatically excludes deleted users"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// When deleting a user, also delete their posts\napp.delete('/users/:id', async (req, res) => {\n  const session = await mongoose.startSession();\n  session.startTransaction();\n\n  try {\n    await Post.deleteMany({ author: req.params.id }, { session });\n    await User.findByIdAndDelete(req.params.id, { session });\n\n    await session.commitTransaction();\n    res.json({ message: 'User and posts deleted' });\n  } catch (err) {\n    await session.abortTransaction();\n    res.status(500).json({ error: err.message });\n  } finally {\n    session.endSession();\n  }\n});"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "deleteOne({ filter })          → delete first match\ndeleteMany({ filter })         → delete all matches\nfindByIdAndDelete(id)          → delete + return doc\nresult.deletedCount            → how many deleted\n\nSoft delete → isDeleted + deletedAt fields\nAlways use { isDeleted: false } filter"
+      },
+      {
+        "type": "tryit",
+        "instruction": "Run the code example from this lesson",
+        "starterCode": "db.posts.deleteOne({ title: \"Post Title 5\" })",
+        "hints": [
+          "Re-read the explanation above",
+          "Look at the code comments for clues"
+        ],
+        "expectedOutput": "",
+        "checkStrategy": "any",
+        "checkValue": ""
+      },
+      {
+        "type": "challenge",
+        "title": "LESSON CHALLENGE",
+        "description": "Apply what you learned in \"Delete Documents\" — write the key pattern from memory.",
+        "starterCode": "// Start typing here...\n",
+        "hints": [
+          "Look back at the first code example in this lesson",
+          "Key idea: db.posts.deleteOne({ title: \"Post Title 5\" })"
+        ],
+        "solution": "db.posts.deleteOne({ title: \"Post Title 5\" })",
+        "checkStrategy": "any",
+        "checkValue": "",
+        "xpBonus": 20
+      }
+    ]
+  },
+  {
+    "id": "lesson_mongo_agg_intro",
+    "order": 10,
+    "chapter": "Chapter 3: Aggregation",
+    "sourceFile": "mongodb_aggregations_intro.html",
+    "title": "Aggregation Introduction",
+    "xpReward": 70,
+    "sections": [
+      {
+        "type": "read",
+        "heading": "What is Aggregation?",
+        "content": "Aggregation processes documents through a **pipeline** of stages — like an assembly line transforming data."
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "Collection → [$match] → [$group] → [$sort] → [$project] → Result\n\nDocuments\n   │\n   ▼\n$match     ← filter (like WHERE)\n   │\n   ▼\n$group     ← group + calculate (like GROUP BY)\n   │\n   ▼\n$sort      ← sort results\n   │\n   ▼\n$project   ← shape output (like SELECT)\n   │\n   ▼\nResult"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "const result = await Order.aggregate([\n  { $match: { status: \"completed\" } },      // stage 1\n  { $group: { _id: \"$userId\", total: { $sum: \"$amount\" } } }, // stage 2\n  { $sort: { total: -1 } },                 // stage 3\n  { $limit: 10 }                            // stage 4\n]);"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// \"How many products in each category?\"\nconst stats = await Product.aggregate([\n  {\n    $group: {\n      _id: \"$category\",          // group by category\n      count: { $sum: 1 },        // count documents\n      avgPrice: { $avg: \"$price\" }\n    }\n  },\n  { $sort: { count: -1 } }\n]);\n\n// Result:\n// [\n//   { _id: 'Electronics', count: 45, avgPrice: 299 },\n//   { _id: 'Clothing', count: 38, avgPrice: 55 },\n// ]"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "{\n  $group: {\n    _id: \"$category\",\n    count:    { $sum: 1 },           // count documents\n    total:    { $sum: \"$price\" },    // sum of prices\n    average:  { $avg: \"$price\" },    // average price\n    highest:  { $max: \"$price\" },    // max price\n    lowest:   { $min: \"$price\" },    // min price\n    names:    { $push: \"$name\" },    // collect all names into array\n    unique:   { $addToSet: \"$brand\" } // unique brands\n  }\n}"
+      },
+      {
+        "type": "read",
+        "heading": "Common Pipeline Stages",
+        "content": "| Stage | SQL Equivalent | Description |\n|-------|---------------|-------------|\n| `$match` | WHERE | Filter documents |\n| `$group` | GROUP BY | Group + aggregate |\n| `$sort` | ORDER BY | Sort results |\n| `$project` | SELECT | Shape output |\n| `$limit` | LIMIT | Max documents |\n| `$skip` | OFFSET | Skip documents |\n| `$lookup` | JOIN | Join collections |\n| `$unwind` | - | Flatten array field |\n| `$count` | COUNT(*) | Count result |\n| `$addFields` | - | Add new fields |"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// Daily revenue for last 30 days\nconst report = await Order.aggregate([\n  {\n    $match: {\n      status: 'completed',\n      createdAt: { $gte: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000) }\n    }\n  },\n  {\n    $group: {\n      _id: {\n        year:  { $year:  \"$createdAt\" },\n        month: { $month: \"$createdAt\" },\n        day:   { $dayOfMonth: \"$createdAt\" }\n      },\n      revenue:    { $sum: \"$totalAmount\" },\n      orderCount: { $sum: 1 }\n    }\n  },\n  { $sort: { \"_id.year\": 1, \"_id.month\": 1, \"_id.day\": 1 } }\n]);"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "Model.aggregate([\n  { $match: { ... } },      // filter first (uses indexes)\n  { $group: { _id, ... } }, // group and calculate\n  { $sort: { ... } },       // sort results\n  { $project: { ... } },    // shape output\n  { $limit: n }             // limit\n])\n\nAlways $match early to reduce pipeline data"
+      },
+      {
+        "type": "tryit",
+        "instruction": "Run the code example from this lesson",
+        "starterCode": "db.posts.aggregate([\n  // Stage 1: Only find documents that have more than 1 like\n  {\n    $match: { likes: { $gt: 1 } }\n  },\n  // Stage 2: Group documents by category and sum each categories likes\n  {\n    $group: { _id: \"$category\", totalLikes: { $sum: \"$likes\" } }\n  }\n])",
+        "hints": [
+          "Re-read the explanation above",
+          "Look at the code comments for clues"
+        ],
+        "expectedOutput": "",
+        "checkStrategy": "any",
+        "checkValue": ""
+      },
+      {
+        "type": "challenge",
+        "title": "LESSON CHALLENGE",
+        "description": "Apply what you learned in \"Aggregation Introduction\" — write the key pattern from memory.",
+        "starterCode": "// Start typing here...\n",
+        "hints": [
+          "Look back at the first code example in this lesson",
+          "Key idea: db.posts.aggregate(["
+        ],
+        "solution": "db.posts.aggregate([\n  // Stage 1: Only find documents that have more than 1 like\n  {\n    $match: { likes: { $gt: 1 } }\n  },\n  // Stage 2: Group documents by category and sum each categories likes\n  {\n    $group: { _id: \"$category\", totalLikes: { $sum: \"$likes\" } }\n  }\n])",
+        "checkStrategy": "any",
+        "checkValue": "",
+        "xpBonus": 20
+      }
+    ]
+  },
+  {
+    "id": "lesson_mongo_http_errors",
+    "order": 11,
+    "chapter": "Zone 3: MongoDB",
+    "sourceFile": "10-http-status-codes-errors.html",
+    "title": "HTTP Status Codes & Error Handling",
+    "xpReward": 50,
+    "sections": [
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "INFORMATIONAL (100-199)\n├── 100 Continue\n├── 101 Switching Protocols\n└── 102 Processing\n\nSUCCESS (200-299)\n├── 200 OK              ← GET /users\n├── 201 Created         ← POST /users\n├── 202 Accepted        ← async task started\n├── 204 No Content      ← DELETE success\n└── 206 Partial Content ← range requests\n\nREDIRECTION (300-399)\n├── 301 Moved Permanently  ← URL changed forever\n├── 302 Found              ← temporary redirect\n├── 304 Not Modified       ← cached version OK\n└── 307 Temporary Redirect\n\nCLIENT ERRORS (400-499)\n├── 400 Bad Request           ← malformed data\n├── 401 Unauthorized          ← not logged in\n├── 403 Forbidden             ← logged in, no permission\n├── 404 Not Found             ← resource doesn't exist\n├── 409 Conflict              ← duplicate email\n├── 422 Unprocessable Entity  ← validation failed\n└── 429 Too Many Requests     ← rate limited\n\nSERVER ERRORS (500-599)\n├── 500 Internal Server Error ← our code crashed\n├── 502 Bad Gateway           ← upstream server error\n├── 503 Service Unavailable   ← server overloaded\n└── 504 Gateway Timeout       ← upstream timeout"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// ✅ Consistent error format (use this everywhere!)\n{\n  \"error\": \"Short message about what went wrong\",\n  \"details\": \"Optional longer explanation\",\n  \"code\": \"VALIDATION_ERROR\",       // Optional: custom error code\n  \"timestamp\": \"2024-01-15T10:30:00Z\"\n}\n\n// Multiple errors\n{\n  \"errors\": [\n    \"Name is required\",\n    \"Email must be valid\"\n  ]\n}"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// GET /products/:id\napp.get('/products/:id', async (req, res) => {\n  try {\n    const product = await Product.findById(req.params.id);\n\n    if (!product) {\n      return res.status(404).json({\n        error: 'Product not found',\n        code: 'RESOURCE_NOT_FOUND'\n      });\n    }\n\n    res.status(200).json(product);  // OK\n\n  } catch (err) {\n    if (err.name === 'CastError') {\n      return res.status(400).json({ error: 'Invalid product ID format' });\n    }\n    res.status(500).json({ error: 'Failed to fetch product' });\n  }\n});\n\n// POST /products\napp.post('/products', async (req, res) => {\n  try {\n    const product = await Product.create(req.body);\n    res.status(201).json(product);  // Created\n\n  } catch (err) {\n    if (err.code === 11000) {\n      return res.status(409).json({ error: 'Product with this SKU already exists' });\n    }\n    if (err.name === 'ValidationError') {\n      return res.status(422).json({\n        errors: Object.values(err.errors).map(e => e.message)\n      });\n    }\n    res.status(500).json({ error: 'Failed to create product' });\n  }\n});\n\n// DELETE /products/:id\napp.delete('/products/:id', async (req, res) => {\n  const product = await Product.findByIdAndDelete(req.params.id);\n\n  if (!product) {\n    return res.status(404).json({ error: 'Product not found' });\n  }\n\n  res.status(204).send();  // No Content — no response body\n});"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// utils/errors.js\nclass AppError extends Error {\n  constructor(message, statusCode, code = null) {\n    super(message);\n    this.statusCode = statusCode;\n    this.code = code;\n    this.isOperational = true;  // Known error, not a bug\n  }\n}\n\nclass ValidationError extends AppError {\n  constructor(errors) {\n    super('Validation failed', 422, 'VALIDATION_ERROR');\n    this.errors = errors;\n  }\n}\n\nclass NotFoundError extends AppError {\n  constructor(resource) {\n    super(`${resource} not found`, 404, 'NOT_FOUND');\n  }\n}\n\nclass UnauthorizedError extends AppError {\n  constructor(message = 'Authentication required') {\n    super(message, 401, 'UNAUTHORIZED');\n  }\n}\n\nclass ForbiddenError extends AppError {\n  constructor(message = 'Insufficient permissions') {\n    super(message, 403, 'FORBIDDEN');\n  }\n}\n\nmodule.exports = { AppError, ValidationError, NotFoundError, UnauthorizedError, ForbiddenError };"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "const { NotFoundError } = require('../utils/errors');\n\napp.get('/users/:id', async (req, res, next) => {\n  try {\n    const user = await User.findById(req.params.id);\n    if (!user) throw new NotFoundError('User');\n    res.json(user);\n  } catch (err) {\n    next(err);  // Pass to global error handler\n  }\n});"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// server.js — LAST middleware\napp.use((err, req, res, next) => {\n  if (process.env.NODE_ENV !== 'production') {\n    console.error(err.stack);\n  }\n\n  // Known operational errors (our custom errors)\n  if (err.isOperational) {\n    const response = { error: err.message };\n    if (err.errors) response.errors = err.errors;\n    if (err.code) response.code = err.code;\n    return res.status(err.statusCode).json(response);\n  }\n\n  // Mongoose validation\n  if (err.name === 'ValidationError') {\n    const errors = Object.values(err.errors).map(e => e.message);\n    return res.status(422).json({ error: 'Validation failed', errors });\n  }\n\n  // Mongoose duplicate key\n  if (err.code === 11000) {\n    const field = Object.keys(err.keyPattern)[0];\n    return res.status(409).json({\n      error: `Duplicate value for ${field}`,\n      code: 'DUPLICATE_KEY'\n    });\n  }\n\n  // Mongoose CastError (invalid ObjectId)\n  if (err.name === 'CastError') {\n    return res.status(400).json({\n      error: `Invalid ${err.path}: ${err.value}`,\n      code: 'INVALID_ID'\n    });\n  }\n\n  // JWT errors\n  if (err.name === 'JsonWebTokenError') {\n    return res.status(401).json({ error: 'Invalid token', code: 'INVALID_TOKEN' });\n  }\n  if (err.name === 'TokenExpiredError') {\n    return res.status(401).json({ error: 'Token expired', code: 'TOKEN_EXPIRED' });\n  }\n\n  // Unknown error\n  res.status(500).json({\n    error: process.env.NODE_ENV === 'production'\n      ? 'Internal server error'\n      : err.message,\n    code: 'INTERNAL_ERROR'\n  });\n});"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// utils/catchAsync.js\nconst catchAsync = (fn) => {\n  return (req, res, next) => {\n    fn(req, res, next).catch(next);\n  };\n};\n\n// Instead of this:\napp.get('/users', async (req, res, next) => {\n  try {\n    const users = await User.find();\n    res.json(users);\n  } catch (err) {\n    next(err);\n  }\n});\n\n// Use this:\napp.get('/users', catchAsync(async (req, res) => {\n  const users = await User.find();\n  res.json(users);\n}));"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "200 OK          → success (GET)\n201 Created     → created (POST)\n204 No Content  → deleted (DELETE)\n400 Bad Request → invalid input\n401 Unauthorized→ not logged in\n403 Forbidden   → logged in, wrong role\n404 Not Found   → doesn't exist\n409 Conflict    → duplicate\n422 Validation  → schema validation failed\n429 Too Many    → rate limited\n500 Internal    → server bug\n\n✅ Always return consistent error format\n✅ Use custom error classes\n✅ Global error handler handles all cases"
+      }
+    ]
+  },
+  {
+    "id": "lesson_mongo_jwt",
+    "order": 12,
+    "chapter": "Zone 3: MongoDB",
+    "sourceFile": "11-jwt-authentication-complete.html",
+    "title": "JWT Authentication",
+    "xpReward": 80,
+    "sections": [
+      {
+        "type": "read",
+        "heading": "What is JWT?",
+        "content": "JWT (JSON Web Token) is like a **digital ID card**.\nAfter you log in, the server gives you a token.\nYou show this token with every request to prove you're logged in."
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "Login Flow:\n┌─────────┐                        ┌─────────┐\n│ Browser │                        │ Server  │\n└────┬────┘                        └────┬────┘\n     │                                  │\n     │── POST /login (email/pw) ───────►│\n     │                                  │ verify credentials\n     │                                  │ create JWT token\n     │◄── { token: \"eyJ...\" } ─────────│\n     │                                  │\n     │── GET /profile                   │\n     │   Authorization: Bearer eyJ... ─►│ verify token\n     │                                  │\n     │◄── { user data } ───────────────│"
+      },
+      {
+        "type": "code",
+        "language": "bash",
+        "caption": "",
+        "code": "npm install bcryptjs jsonwebtoken"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// models/User.js\nconst mongoose = require('mongoose');\nconst bcrypt = require('bcryptjs');\n\nconst userSchema = new mongoose.Schema({\n  name:     { type: String, required: true },\n  email:    { type: String, required: true, unique: true },\n  password: { type: String, required: true },\n  role:     { type: String, enum: ['user', 'admin'], default: 'user' },\n  createdAt:{ type: Date, default: Date.now }\n});\n\n// Hash password before saving\nuserSchema.pre('save', async function(next) {\n  if (!this.isModified('password')) return next();\n\n  const salt = await bcrypt.genSalt(10);\n  this.password = await bcrypt.hash(this.password, salt);\n  next();\n});\n\n// Compare password method\nuserSchema.methods.comparePassword = async function(candidatePassword) {\n  return bcrypt.compare(candidatePassword, this.password);\n};\n\nmodule.exports = mongoose.model('User', userSchema);"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// middleware/auth.js\nconst jwt = require('jsonwebtoken');\n\nmodule.exports = (req, res, next) => {\n  const authHeader = req.headers.authorization;\n  const token = authHeader && authHeader.split(' ')[1]; // \"Bearer TOKEN\"\n\n  if (!token) {\n    return res.status(401).json({ error: 'Access denied. No token provided.' });\n  }\n\n  try {\n    const decoded = jwt.verify(token, process.env.JWT_SECRET);\n    req.user = decoded;  // { id, email, role, iat, exp }\n    next();\n  } catch (err) {\n    if (err.name === 'TokenExpiredError') {\n      return res.status(401).json({ error: 'Token expired' });\n    }\n    return res.status(403).json({ error: 'Invalid token' });\n  }\n};"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// routes/auth.js\nconst express = require('express');\nconst router = express.Router();\nconst jwt = require('jsonwebtoken');\nconst User = require('../models/User');\n\n// POST /api/auth/register\nrouter.post('/register', async (req, res) => {\n  try {\n    const { name, email, password } = req.body;\n\n    // Check if user exists\n    const existingUser = await User.findOne({ email });\n    if (existingUser) {\n      return res.status(400).json({ error: 'Email already registered' });\n    }\n\n    // Create user (password auto-hashed by pre-save hook)\n    const user = await User.create({ name, email, password });\n\n    // Generate token\n    const token = jwt.sign(\n      { id: user._id, email: user.email, role: user.role },\n      process.env.JWT_SECRET,\n      { expiresIn: '7d' }\n    );\n\n    res.status(201).json({\n      message: 'User created successfully',\n      token,\n      user: { id: user._id, name: user.name, email: user.email, role: user.role }\n    });\n  } catch (err) {\n    if (err.code === 11000) {\n      return res.status(400).json({ error: 'Email already exists' });\n    }\n    res.status(500).json({ error: err.message });\n  }\n});"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// POST /api/auth/login\nrouter.post('/login', async (req, res) => {\n  try {\n    const { email, password } = req.body;\n\n    // Find user\n    const user = await User.findOne({ email });\n    if (!user) {\n      return res.status(401).json({ error: 'Invalid credentials' });\n    }\n\n    // Check password\n    const isMatch = await user.comparePassword(password);\n    if (!isMatch) {\n      return res.status(401).json({ error: 'Invalid credentials' });\n    }\n\n    // Generate token\n    const token = jwt.sign(\n      { id: user._id, email: user.email, role: user.role },\n      process.env.JWT_SECRET,\n      { expiresIn: '7d' }\n    );\n\n    res.json({\n      message: 'Login successful',\n      token,\n      user: { id: user._id, name: user.name, email: user.email, role: user.role }\n    });\n  } catch (err) {\n    res.status(500).json({ error: err.message });\n  }\n});\n\nmodule.exports = router;"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// routes/users.js\nconst router = require('express').Router();\nconst auth = require('../middleware/auth');\nconst User = require('../models/User');\n\n// GET /api/users/profile — protected\nrouter.get('/profile', auth, async (req, res) => {\n  try {\n    const user = await User.findById(req.user.id).select('-password');\n    res.json(user);\n  } catch (err) {\n    res.status(500).json({ error: err.message });\n  }\n});\n\n// GET /api/users — admin only\nrouter.get('/', auth, async (req, res) => {\n  if (req.user.role !== 'admin') {\n    return res.status(403).json({ error: 'Admin access required' });\n  }\n  const users = await User.find().select('-password');\n  res.json(users);\n});\n\nmodule.exports = router;"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "require('dotenv').config();\nconst express = require('express');\nconst mongoose = require('mongoose');\n\nconst app = express();\napp.use(express.json());\n\nmongoose.connect(process.env.MONGO_URI)\n  .then(() => console.log('MongoDB connected'));\n\napp.use('/api/auth', require('./routes/auth'));\napp.use('/api/users', require('./routes/users'));\n\napp.listen(5000, () => console.log('Server on port 5000'));"
+      },
+      {
+        "type": "read",
+        "heading": "Testing with Thunder Client / Postman",
+        "content": "**Register:**"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "POST http://localhost:5000/api/auth/register\nContent-Type: application/json\n\n{\n  \"name\": \"Kibria\",\n  \"email\": \"kibria@example.com\",\n  \"password\": \"123456\"\n}"
+      },
+      {
+        "type": "read",
+        "heading": "",
+        "content": "**Login:**"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "POST http://localhost:5000/api/auth/login\nContent-Type: application/json\n\n{\n  \"email\": \"kibria@example.com\",\n  \"password\": \"123456\"\n}\n\n// Response includes token:\n{\n  \"token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...\"\n}"
+      },
+      {
+        "type": "read",
+        "heading": "",
+        "content": "**Protected Request:**"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "GET http://localhost:5000/api/users/profile\nAuthorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "1. User registers → hash password (bcrypt) → save to DB\n2. User logs in → verify password → create JWT token (jwt.sign)\n3. Client stores token (localStorage or cookie)\n4. Client sends token in Authorization header\n5. Middleware verifies token (jwt.verify) → attaches user to req\n6. Routes check req.user for authorization"
+      }
+    ]
+  },
+  {
+    "id": "lesson_mongo_connect_node",
+    "order": 13,
+    "chapter": "Zone 3: MongoDB",
+    "sourceFile": "12-connect-node-mongodb.html",
+    "title": "Connecting Node.js to MongoDB",
+    "xpReward": 60,
+    "sections": [
+      {
+        "type": "code",
+        "language": "bash",
+        "caption": "",
+        "code": "npm install mongoose"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// db.js\nconst mongoose = require('mongoose');\n\nconst connectDB = async () => {\n  try {\n    await mongoose.connect('mongodb://localhost:27017/myapp');\n    console.log('MongoDB connected successfully ✅');\n  } catch (err) {\n    console.error('MongoDB connection error:', err.message);\n    process.exit(1);  // Exit with failure\n  }\n};\n\nmodule.exports = connectDB;"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// server.js\nconst express = require('express');\nconst connectDB = require('./db');\n\nconst app = express();\n\nconnectDB();  // Connect to database FIRST\n\napp.listen(3000, () => console.log('Server running'));"
+      },
+      {
+        "type": "code",
+        "language": "bash",
+        "caption": "",
+        "code": "# .env\nMONGO_URI=mongodb://localhost:27017/mern_quest\nMONGO_URI_PROD=mongodb+srv://username:password@cluster.mongodb.net/myapp"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// db.js\nrequire('dotenv').config();\nconst mongoose = require('mongoose');\n\nconst connectDB = async () => {\n  const uri = process.env.NODE_ENV === 'production'\n    ? process.env.MONGO_URI_PROD\n    : process.env.MONGO_URI;\n\n  try {\n    await mongoose.connect(uri, {\n      serverSelectionTimeoutMS: 5000,  // Timeout after 5s\n    });\n    console.log(`MongoDB connected: ${mongoose.connection.host}`);\n  } catch (err) {\n    console.error('MongoDB connection error:', err.message);\n    process.exit(1);\n  }\n};\n\nmodule.exports = connectDB;"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "mongoose.connection.on('connected', () => {\n  console.log('Mongoose connected to DB');\n});\n\nmongoose.connection.on('error', (err) => {\n  console.log('Mongoose connection error:', err);\n});\n\nmongoose.connection.on('disconnected', () => {\n  console.log('Mongoose disconnected');\n});\n\n// Graceful shutdown\nprocess.on('SIGINT', async () => {\n  await mongoose.connection.close();\n  console.log('Mongoose disconnected on app termination');\n  process.exit(0);\n});"
+      },
+      {
+        "type": "code",
+        "language": "bash",
+        "caption": "",
+        "code": "# 1. Sign up at mongodb.com/cloud/atlas\n# 2. Create a cluster (free tier)\n# 3. Get connection string:\n#    mongodb+srv://username:password@cluster.mongodb.net/database\n\n# .env\nMONGO_URI_ATLAS=mongodb+srv://kibria:pass123@cluster.mongodb.net/mern_quest?retryWrites=true&w=majority"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "await mongoose.connect(process.env.MONGO_URI_ATLAS);"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// models/User.js\nconst mongoose = require('mongoose');\n\nconst userSchema = new mongoose.Schema({\n  name: {\n    type: String,\n    required: [true, 'Name is required'],\n    trim: true,\n    minlength: [2, 'Name must be at least 2 characters']\n  },\n  email: {\n    type: String,\n    required: [true, 'Email is required'],\n    unique: true,\n    lowercase: true,\n    match: [/^\\S+@\\S+\\.\\S+$/, 'Please enter a valid email']\n  },\n  age: {\n    type: Number,\n    min: [0, 'Age cannot be negative'],\n    max: [120, 'Age cannot exceed 120']\n  },\n  isActive: {\n    type: Boolean,\n    default: true\n  }\n}, { timestamps: true });\n\nmodule.exports = mongoose.model('User', userSchema);"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "const express = require('express');\nconst connectDB = require('./db');\nconst User = require('./models/User');\n\nconst app = express();\napp.use(express.json());\n\nconnectDB();\n\n// CREATE\napp.post('/users', async (req, res) => {\n  const user = await User.create(req.body);\n  res.status(201).json(user);\n});\n\n// READ all\napp.get('/users', async (req, res) => {\n  const users = await User.find();\n  res.json(users);\n});\n\n// READ one\napp.get('/users/:id', async (req, res) => {\n  const user = await User.findById(req.params.id);\n  if (!user) return res.status(404).json({ error: 'User not found' });\n  res.json(user);\n});\n\n// UPDATE\napp.put('/users/:id', async (req, res) => {\n  const user = await User.findByIdAndUpdate(\n    req.params.id,\n    req.body,\n    { new: true, runValidators: true }\n  );\n  res.json(user);\n});\n\n// DELETE\napp.delete('/users/:id', async (req, res) => {\n  await User.findByIdAndDelete(req.params.id);\n  res.status(204).send();\n});\n\napp.listen(3000);"
+      },
+      {
+        "type": "read",
+        "heading": "Common Connection Errors & Solutions",
+        "content": "| Error | Cause | Solution |\n|-------|-------|----------|\n| `MongooseServerSelectionError` | MongoDB not running | `sudo service mongod start` |\n| `Authentication failed` | Wrong username/password | Check `.env` credentials |\n| `ECONNREFUSED` | Wrong host/port | Use `localhost:27017` |\n| `uri parameter` missing | Missing connection string | Set `MONGO_URI` in `.env` |"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "npm install mongoose\n\nawait mongoose.connect(uri)\n\n// Local:  mongodb://localhost:27017/dbname\n// Atlas:  mongodb+srv://user:pass@cluster.mongodb.net/dbname\n\nconnectDB() before starting server\nAlways use environment variables for connection strings\nListen to connection events for debugging"
+      }
+    ]
+  },
+  {
+    "id": "lesson_mongo_cors",
+    "order": 14,
+    "chapter": "Zone 3: MongoDB",
+    "sourceFile": "11-cors-cross-origin.html",
+    "title": "CORS (Cross-Origin Resource Sharing)",
+    "xpReward": 40,
+    "sections": [
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "Frontend:  http://localhost:5173\nBackend:   http://localhost:5000\n\nBrowser: \"These are different origins! BLOCKED for security!\""
+      },
+      {
+        "type": "read",
+        "heading": "What is CORS?",
+        "content": "CORS is a security mechanism that controls which websites can call your API."
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "Without CORS (Blocked):\n┌─────────┐                    ┌─────────┐\n│  React  │                    │ Express │\n│  :5173  │──── FETCH ────────►│  :5000  │\n└─────────┘                    └─────────┘\n     │                              │\n     │◄──── BLOCKED! ❌ ────────────│\n     │      (CORS policy error)     │\n\nWith CORS (Allowed):\n┌─────────┐                    ┌─────────┐\n│  React  │                    │ Express │\n│  :5173  │──── FETCH ────────►│  :5000  │\n└─────────┘                    └─────────┘\n     │                              │\n     │◄──── RESPONSE ──────────────│\n     │      (CORS headers added)    │"
+      },
+      {
+        "type": "code",
+        "language": "bash",
+        "caption": "",
+        "code": "npm install cors"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "const express = require('express');\nconst cors = require('cors');\n\nconst app = express();\n\n// Allow ANY origin (ok for development)\napp.use(cors());\n\napp.get('/api/users', (req, res) => {\n  res.json({ users: [] });\n});\n\napp.listen(5000);"
+      },
+      {
+        "type": "code",
+        "language": "bash",
+        "caption": "",
+        "code": "# .env\nCLIENT_URL=http://localhost:5173\n# In production: CLIENT_URL=https://myapp.com"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "const cors = require('cors');\n\nconst allowedOrigins = [\n  process.env.CLIENT_URL,\n  'http://localhost:5173',\n  'https://myapp.com'\n];\n\napp.use(cors({\n  origin: (origin, callback) => {\n    // Allow requests with no origin (mobile apps, curl)\n    if (!origin) return callback(null, true);\n\n    if (allowedOrigins.includes(origin)) {\n      callback(null, true);\n    } else {\n      callback(new Error('Not allowed by CORS'));\n    }\n  },\n  credentials: true,\n  methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],\n  allowedHeaders: ['Content-Type', 'Authorization'],\n  exposedHeaders: ['X-Total-Count'],\n  maxAge: 86400  // Cache preflight for 24 hours\n}));"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// Public route — anyone can call\napp.get('/api/public', cors(), (req, res) => {\n  res.json({ message: 'Public data' });\n});\n\n// Protected route — only specific origin\napp.get('/api/private', cors({ origin: 'https://admin.myapp.com' }), (req, res) => {\n  res.json({ message: 'Admin only' });\n});"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// Backend\napp.use(cors({\n  origin: 'http://localhost:5173',\n  credentials: true  // Allow cookies to be sent\n}));\n\n// Set cookie\nres.cookie('token', jwtToken, {\n  httpOnly: true,\n  secure: process.env.NODE_ENV === 'production',\n  sameSite: 'lax',\n  maxAge: 7 * 24 * 60 * 60 * 1000\n});"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// Frontend (React)\nfetch('http://localhost:5000/api/login', {\n  method: 'POST',\n  credentials: 'include',  // ← MUST include this for cookies!\n  headers: { 'Content-Type': 'application/json' },\n  body: JSON.stringify({ email, password })\n});"
+      },
+      {
+        "type": "read",
+        "heading": "Preflight Requests (OPTIONS)",
+        "content": "For non-simple requests (PUT, DELETE, custom headers), browsers send a preflight first:"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "Browser                                    Server\n   │                                          │\n   │── OPTIONS /api/users ──────────────────►│  (Preflight)\n   │   \"Am I allowed to send DELETE?\"         │\n   │                                          │\n   │◄── 204 No Content ──────────────────────│  (CORS headers)\n   │   \"Yes, you can\"                         │\n   │                                          │\n   │── DELETE /api/users ───────────────────►│  (Actual request)\n   │◄── 200 OK ──────────────────────────────│"
+      },
+      {
+        "type": "read",
+        "heading": "",
+        "content": "> Express `cors()` middleware handles preflight automatically."
+      },
+      {
+        "type": "read",
+        "heading": "Troubleshooting CORS",
+        "content": "**Error: \"No 'Access-Control-Allow-Origin' header\"**"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// Solution: Add CORS middleware BEFORE routes\napp.use(cors());      // ← Must be before routes\napp.get('/api/users', ...)"
+      },
+      {
+        "type": "read",
+        "heading": "",
+        "content": "**Error: \"credentials + wildcard origin conflict\"**"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// ❌ Can't use '*' with credentials\napp.use(cors({ origin: '*', credentials: true }));\n\n// ✅ Must specify exact origin\napp.use(cors({ origin: 'http://localhost:5173', credentials: true }));"
+      },
+      {
+        "type": "code",
+        "language": "bash",
+        "caption": "",
+        "code": "curl -H \"Origin: http://localhost:5173\" \\\n     -H \"Access-Control-Request-Method: GET\" \\\n     -X OPTIONS \\\n     http://localhost:5000/api/users -v"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// config/cors.js\nconst allowedOrigins = {\n  development: ['http://localhost:5173', 'http://localhost:3000'],\n  production: ['https://myapp.com', 'https://www.myapp.com']\n};\n\nconst corsOptions = {\n  origin: (origin, callback) => {\n    const origins = allowedOrigins[process.env.NODE_ENV] || allowedOrigins.development;\n\n    if (!origin) return callback(null, true);  // Allow curl, mobile\n\n    if (origins.includes(origin)) {\n      callback(null, true);\n    } else {\n      console.warn(`Blocked CORS request from: ${origin}`);\n      callback(new Error('Not allowed by CORS'));\n    }\n  },\n  credentials: true,\n  methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH'],\n  allowedHeaders: ['Content-Type', 'Authorization'],\n  maxAge: 86400\n};\n\nmodule.exports = corsOptions;"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// server.js\nconst corsOptions = require('./config/cors');\napp.use(cors(corsOptions));"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "npm install cors\n\napp.use(cors())                                      → Allow all\napp.use(cors({ origin: 'http://localhost:5173' }))   → Allow specific\n\nFor cookies/credentials:\n  backend:  credentials: true  (origin cannot be '*')\n  frontend: credentials: 'include'\n\nCORS middleware MUST come before routes!"
+      }
+    ]
+  },
+  {
+    "id": "lesson_mongo_agg_match",
+    "order": 15,
+    "chapter": "Chapter 3: Aggregation",
+    "sourceFile": "mongodb_aggregations_match.html",
+    "title": "$match",
+    "xpReward": 70,
+    "sections": [
+      {
+        "type": "read",
+        "heading": "$match — Filter Stage",
+        "content": "`$match` filters documents — like a WHERE clause. **Always put it first** to use indexes."
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// Basic filter\n{ $match: { status: \"active\" } }\n\n// Multiple conditions\n{ $match: { status: \"active\", age: { $gte: 18 } } }\n\n// Use query operators\n{ $match: {\n  $or: [\n    { role: \"admin\" },\n    { verified: true }\n  ]\n}}\n\n// Date range\n{ $match: {\n  createdAt: {\n    $gte: new Date(\"2024-01-01\"),\n    $lt:  new Date(\"2024-12-31\")\n  }\n}}"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// Find orders where discount > 20% of price\n{ $match: {\n  $expr: { $gt: [\"$discount\", { $multiply: [\"$price\", 0.2] }] }\n}}"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "const activeAdults = await User.aggregate([\n  {\n    $match: {\n      isActive: true,\n      age: { $gte: 18 },\n      role: { $in: ['user', 'premium'] }\n    }\n  },\n  { $count: \"total\" }\n]);"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "$match works exactly like find() filter\nPut $match FIRST to reduce documents early\nSupports all query operators: $gt $lt $in $or etc."
+      },
+      {
+        "type": "tryit",
+        "instruction": "Run the code example from this lesson",
+        "starterCode": "db.listingsAndReviews.aggregate([ \n  { $match : { property_type : \"House\" } },\n  { $limit: 2 },\n  { $project: {\n    \"name\": 1,\n    \"bedrooms\": 1,\n    \"price\": 1\n  }}\n])",
+        "hints": [
+          "Re-read the explanation above",
+          "Look at the code comments for clues"
+        ],
+        "expectedOutput": "",
+        "checkStrategy": "any",
+        "checkValue": ""
+      },
+      {
+        "type": "challenge",
+        "title": "LESSON CHALLENGE",
+        "description": "Apply what you learned in \"$match\" — write the key pattern from memory.",
+        "starterCode": "// Start typing here...\n",
+        "hints": [
+          "Look back at the first code example in this lesson",
+          "Key idea: db.listingsAndReviews.aggregate([ "
+        ],
+        "solution": "db.listingsAndReviews.aggregate([ \n  { $match : { property_type : \"House\" } },\n  { $limit: 2 },\n  { $project: {\n    \"name\": 1,\n    \"bedrooms\": 1,\n    \"price\": 1\n  }}\n])",
+        "checkStrategy": "any",
+        "checkValue": "",
+        "xpBonus": 20
+      }
+    ]
+  },
+  {
+    "id": "lesson_mongo_agg_group",
+    "order": 16,
+    "chapter": "Chapter 3: Aggregation",
+    "sourceFile": "mongodb_aggregations_group.html",
+    "title": "$group",
+    "xpReward": 70,
+    "sections": [
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "{\n  $group: {\n    _id: <expression>,      // what to group by (null = all docs)\n    field: { <accumulator>: <expression> }\n  }\n}"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// Count users per role\nawait User.aggregate([\n  {\n    $group: {\n      _id: \"$role\",          // group by role field\n      count: { $sum: 1 }     // count each group\n    }\n  }\n]);\n// [{ _id: 'admin', count: 3 }, { _id: 'user', count: 97 }]"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// Sales per country + year\nawait Order.aggregate([\n  {\n    $group: {\n      _id: {\n        country: \"$country\",\n        year: { $year: \"$createdAt\" }\n      },\n      totalSales: { $sum: \"$amount\" },\n      orderCount: { $sum: 1 }\n    }\n  }\n]);"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// Get overall stats\nawait Product.aggregate([\n  {\n    $group: {\n      _id: null,                      // don't group, just aggregate\n      totalProducts: { $sum: 1 },\n      avgPrice: { $avg: \"$price\" },\n      maxPrice: { $max: \"$price\" },\n      minPrice: { $min: \"$price\" },\n      totalValue: { $sum: { $multiply: [\"$price\", \"$stock\"] } }\n    }\n  }\n]);\n// [{ _id: null, totalProducts: 200, avgPrice: 45.5, ... }]"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "{ $sum: \"$amount\" }        // total sum\n{ $sum: 1 }                // count (add 1 per doc)\n{ $avg: \"$price\" }         // average\n{ $min: \"$price\" }         // minimum value\n{ $max: \"$price\" }         // maximum value\n{ $first: \"$name\" }        // first value in group\n{ $last: \"$name\" }         // last value in group\n{ $push: \"$productName\" }  // array of all values\n{ $addToSet: \"$tag\" }      // array of unique values"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// E-commerce dashboard\nconst stats = await Order.aggregate([\n  { $match: { status: { $in: ['completed', 'pending'] } } },\n  {\n    $group: {\n      _id: \"$status\",\n      count:   { $sum: 1 },\n      revenue: { $sum: \"$totalAmount\" },\n      avgOrder:{ $avg: \"$totalAmount\" }\n    }\n  },\n  { $sort: { revenue: -1 } }\n]);"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "$group: {\n  _id: \"$field\"          → group by this field\n  _id: null              → aggregate all docs\n  field: { $sum: 1 }     → count\n  field: { $sum: \"$f\" }  → sum field\n  field: { $avg: \"$f\" }  → average\n  field: { $push: \"$f\" } → collect into array\n}"
+      },
+      {
+        "type": "tryit",
+        "instruction": "Run the code example from this lesson",
+        "starterCode": "db.listingsAndReviews.aggregate(\n    [ { $group : { _id : \"$property_type\" } } ]\n)",
+        "hints": [
+          "Re-read the explanation above",
+          "Look at the code comments for clues"
+        ],
+        "expectedOutput": "",
+        "checkStrategy": "any",
+        "checkValue": ""
+      },
+      {
+        "type": "challenge",
+        "title": "LESSON CHALLENGE",
+        "description": "Apply what you learned in \"$group\" — write the key pattern from memory.",
+        "starterCode": "// Start typing here...\n",
+        "hints": [
+          "Look back at the first code example in this lesson",
+          "Key idea: db.listingsAndReviews.aggregate("
+        ],
+        "solution": "db.listingsAndReviews.aggregate(\n    [ { $group : { _id : \"$property_type\" } } ]\n)",
+        "checkStrategy": "any",
+        "checkValue": "",
+        "xpBonus": 20
+      }
+    ]
+  },
+  {
+    "id": "lesson_mongo_agg_sort",
+    "order": 17,
+    "chapter": "Chapter 3: Aggregation",
+    "sourceFile": "mongodb_aggregations_sort.html",
+    "title": "$sort",
+    "xpReward": 70,
+    "sections": [
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "{ $sort: { field: 1 } }    // ASC  (1)\n{ $sort: { field: -1 } }   // DESC (-1)\n\n// Multiple fields\n{ $sort: { category: 1, price: -1 } }"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "await Product.aggregate([\n  { $group: { _id: \"$category\", count: { $sum: 1 } } },\n  { $sort: { count: -1 } }   // most products first\n]);"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "await Order.aggregate([\n  {\n    $group: {\n      _id: \"$userId\",\n      totalSpent: { $sum: \"$amount\" }\n    }\n  },\n  { $sort: { totalSpent: -1 } },  // top spenders\n  { $limit: 10 }\n]);"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "{ $sort: { field: 1 } }   → ascending\n{ $sort: { field: -1 } }  → descending\nAlways $sort AFTER $group, $project"
+      },
+      {
+        "type": "tryit",
+        "instruction": "Run the code example from this lesson",
+        "starterCode": "db.listingsAndReviews.aggregate([ \n  { \n    $sort: { \"accommodates\": -1 } \n  },\n  {\n    $project: {\n      \"name\": 1,\n      \"accommodates\": 1\n    }\n  },\n  {\n    $limit: 5\n  }\n])",
+        "hints": [
+          "Re-read the explanation above",
+          "Look at the code comments for clues"
+        ],
+        "expectedOutput": "",
+        "checkStrategy": "any",
+        "checkValue": ""
+      },
+      {
+        "type": "challenge",
+        "title": "LESSON CHALLENGE",
+        "description": "Apply what you learned in \"$sort\" — write the key pattern from memory.",
+        "starterCode": "// Start typing here...\n",
+        "hints": [
+          "Look back at the first code example in this lesson",
+          "Key idea: db.listingsAndReviews.aggregate([ "
+        ],
+        "solution": "db.listingsAndReviews.aggregate([ \n  { \n    $sort: { \"accommodates\": -1 } \n  },\n  {\n    $project: {\n      \"name\": 1,\n      \"accommodates\": 1\n    }\n  },\n  {\n    $limit: 5\n  }\n])",
+        "checkStrategy": "any",
+        "checkValue": "",
+        "xpBonus": 20
+      }
+    ]
+  },
+  {
+    "id": "lesson_mongo_agg_project",
+    "order": 18,
+    "chapter": "Chapter 3: Aggregation",
+    "sourceFile": "mongodb_aggregations_project.html",
+    "title": "$project",
+    "xpReward": 70,
+    "sections": [
+      {
+        "type": "read",
+        "heading": "$project — Shape Output Fields",
+        "content": "Like SELECT in SQL. Include, exclude, rename, or compute new fields."
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// Include specific fields (1 = include)\n{ $project: { name: 1, email: 1, _id: 0 } }\n\n// Exclude specific fields (0 = exclude)\n{ $project: { password: 0, __v: 0 } }"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "{ $project: {\n  username: \"$name\",       // rename name → username\n  contact:  \"$email\",      // rename email → contact\n  _id: 0\n}}"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "{ $project: {\n  name: 1,\n  // Full name from first + last\n  fullName: { $concat: [\"$firstName\", \" \", \"$lastName\"] },\n  // Price with tax\n  priceWithTax: { $multiply: [\"$price\", 1.2] },\n  // Age from birthdate\n  age: {\n    $dateDiff: {\n      startDate: \"$birthDate\",\n      endDate: \"$$NOW\",\n      unit: \"year\"\n    }\n  }\n}}"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "{ $project: {\n  nameUpper: { $toUpper: \"$name\" },\n  nameLower: { $toLower: \"$name\" },\n  shortBio:  { $substr: [\"$bio\", 0, 100] },        // first 100 chars\n  tag:       { $concat: [\"#\", \"$category\"] }\n}}"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "{ $project: {\n  name: 1,\n  status: {\n    $cond: {\n      if:   { $gte: [\"$score\", 80] },\n      then: \"pass\",\n      else: \"fail\"\n    }\n  },\n  discount: {\n    $ifNull: [\"$discountPercent\", 0]  // use 0 if field missing\n  }\n}}"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "{ $project: { field: 1 } }          → include\n{ $project: { field: 0 } }          → exclude\n{ $project: { alias: \"$field\" } }   → rename\n{ $project: { new: { $op: [...] } } } → compute"
+      },
+      {
+        "type": "tryit",
+        "instruction": "Run the code example from this lesson",
+        "starterCode": "db.restaurants.aggregate([\n  {\n    $project: {\n      \"name\": 1,\n      \"cuisine\": 1,\n      \"address\": 1\n    }\n  },\n  {\n    $limit: 5\n  }\n])",
+        "hints": [
+          "Re-read the explanation above",
+          "Look at the code comments for clues"
+        ],
+        "expectedOutput": "",
+        "checkStrategy": "any",
+        "checkValue": ""
+      },
+      {
+        "type": "challenge",
+        "title": "LESSON CHALLENGE",
+        "description": "Apply what you learned in \"$project\" — write the key pattern from memory.",
+        "starterCode": "// Start typing here...\n",
+        "hints": [
+          "Look back at the first code example in this lesson",
+          "Key idea: db.restaurants.aggregate(["
+        ],
+        "solution": "db.restaurants.aggregate([\n  {\n    $project: {\n      \"name\": 1,\n      \"cuisine\": 1,\n      \"address\": 1\n    }\n  },\n  {\n    $limit: 5\n  }\n])",
+        "checkStrategy": "any",
+        "checkValue": "",
+        "xpBonus": 20
+      }
+    ]
+  },
+  {
+    "id": "lesson_mongo_agg_count",
+    "order": 19,
+    "chapter": "Chapter 3: Aggregation",
+    "sourceFile": "mongodb_aggregations_count.html",
+    "title": "$count",
+    "xpReward": 70,
+    "sections": [
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// Count all active users\nconst result = await User.aggregate([\n  { $match: { isActive: true } },\n  { $count: \"activeUsers\" }\n]);\n// [{ activeUsers: 142 }]\n\n// Count after group\nconst result = await Product.aggregate([\n  { $group: { _id: \"$category\" } },\n  { $count: \"totalCategories\" }\n]);"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// For simple counts, use countDocuments (faster)\nconst count = await User.countDocuments({ isActive: true });\n\n// Use $count in aggregation pipeline when you're already aggregating"
+      },
+      {
+        "type": "tryit",
+        "instruction": "Run the code example from this lesson",
+        "starterCode": "db.restaurants.aggregate([\n  {\n    $match: { \"cuisine\": \"Chinese\" }\n  },\n  {\n    $count: \"totalChinese\"\n  }\n])",
+        "hints": [
+          "Re-read the explanation above",
+          "Look at the code comments for clues"
+        ],
+        "expectedOutput": "",
+        "checkStrategy": "any",
+        "checkValue": ""
+      },
+      {
+        "type": "challenge",
+        "title": "LESSON CHALLENGE",
+        "description": "Apply what you learned in \"$count\" — write the key pattern from memory.",
+        "starterCode": "// Start typing here...\n",
+        "hints": [
+          "Look back at the first code example in this lesson",
+          "Key idea: db.restaurants.aggregate(["
+        ],
+        "solution": "db.restaurants.aggregate([\n  {\n    $match: { \"cuisine\": \"Chinese\" }\n  },\n  {\n    $count: \"totalChinese\"\n  }\n])",
+        "checkStrategy": "any",
+        "checkValue": "",
+        "xpBonus": 20
+      }
+    ]
+  },
+  {
+    "id": "lesson_mongo_agg_limit",
+    "order": 20,
+    "chapter": "Chapter 3: Aggregation",
+    "sourceFile": "mongodb_aggregations_limit.html",
+    "title": "$limit",
+    "xpReward": 70,
+    "sections": [
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "{ $limit: 10 }    // keep only first 10 documents"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "const page  = 2;\nconst limit = 10;\nconst skip  = (page - 1) * limit;\n\nconst products = await Product.aggregate([\n  { $match: { isActive: true } },\n  { $sort: { createdAt: -1 } },\n  { $skip: skip },\n  { $limit: limit }\n]);"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// Top 5 best-selling products\nawait Order.aggregate([\n  { $unwind: \"$items\" },\n  {\n    $group: {\n      _id: \"$items.productId\",\n      totalSold: { $sum: \"$items.quantity\" }\n    }\n  },\n  { $sort: { totalSold: -1 } },\n  { $limit: 5 }\n]);"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "Pipeline order:\n$match → $sort → $skip → $limit  ✅ correct\n\nNOT:\n$match → $sort → $limit → $skip  ❌ wrong results"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "{ $limit: n }   → keep first n documents\n{ $skip: n }    → skip first n documents\nAlways sort before skip/limit for consistent pagination"
+      },
+      {
+        "type": "tryit",
+        "instruction": "Run the code example from this lesson",
+        "starterCode": "db.movies.aggregate([ { $limit: 1 } ])",
+        "hints": [
+          "Re-read the explanation above",
+          "Look at the code comments for clues"
+        ],
+        "expectedOutput": "",
+        "checkStrategy": "any",
+        "checkValue": ""
+      },
+      {
+        "type": "challenge",
+        "title": "LESSON CHALLENGE",
+        "description": "Apply what you learned in \"$limit\" — write the key pattern from memory.",
+        "starterCode": "// Start typing here...\n",
+        "hints": [
+          "Look back at the first code example in this lesson",
+          "Key idea: db.movies.aggregate([ { $limit: 1 } ])"
+        ],
+        "solution": "db.movies.aggregate([ { $limit: 1 } ])",
+        "checkStrategy": "any",
+        "checkValue": "",
+        "xpBonus": 20
+      }
+    ]
+  },
+  {
+    "id": "lesson_mongo_agg_lookup",
+    "order": 21,
+    "chapter": "Chapter 3: Aggregation",
+    "sourceFile": "mongodb_aggregations_lookup.html",
+    "title": "$lookup (Joins)",
+    "xpReward": 80,
+    "sections": [
+      {
+        "type": "read",
+        "heading": "What is $lookup?",
+        "content": "`$lookup` joins data from another collection — like SQL JOIN."
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "Orders Collection          Users Collection\n┌───────────────────┐      ┌─────────────────┐\n│ _id: \"o1\"         │      │ _id: \"u1\"        │\n│ userId: \"u1\"   ───┼──────►  name: \"Kibria\"  │\n│ total: 150        │      │ email: \"...\"     │\n└───────────────────┘      └─────────────────┘"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "await Order.aggregate([\n  {\n    $lookup: {\n      from: \"users\",          // collection to join\n      localField: \"userId\",   // field in orders\n      foreignField: \"_id\",    // field in users\n      as: \"user\"              // name for joined data\n    }\n  }\n]);\n\n// Result:\n// {\n//   _id: \"o1\",\n//   userId: \"u1\",\n//   total: 150,\n//   user: [{ _id: \"u1\", name: \"Kibria\", email: \"...\" }]  ← array!\n// }"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "await Order.aggregate([\n  {\n    $lookup: {\n      from: \"users\",\n      localField: \"userId\",\n      foreignField: \"_id\",\n      as: \"user\"\n    }\n  },\n  { $unwind: \"$user\" }    // flatten [user] to user\n  // Now: user.name instead of user[0].name\n]);"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// orders + users + products\nawait Order.aggregate([\n  {\n    $lookup: {\n      from: \"users\",\n      localField: \"userId\",\n      foreignField: \"_id\",\n      as: \"customer\"\n    }\n  },\n  { $unwind: \"$customer\" },\n  {\n    $lookup: {\n      from: \"products\",\n      localField: \"productId\",\n      foreignField: \"_id\",\n      as: \"product\"\n    }\n  },\n  { $unwind: \"$product\" },\n  {\n    $project: {\n      orderId: \"$_id\",\n      customerName: \"$customer.name\",\n      productName: \"$product.name\",\n      total: 1\n    }\n  }\n]);"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// Join with additional filter on joined collection\nawait User.aggregate([\n  {\n    $lookup: {\n      from: \"posts\",\n      let: { userId: \"$_id\" },    // pass variable\n      pipeline: [\n        { $match: { $expr: { $eq: [\"$userId\", \"$$userId\"] } } },\n        { $match: { isPublished: true } },     // additional filter\n        { $sort: { createdAt: -1 } },\n        { $limit: 5 },\n        { $project: { title: 1, createdAt: 1 } }\n      ],\n      as: \"recentPosts\"\n    }\n  }\n]);"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "populate()  → easier, runs separate queries\n$lookup     → single aggregation query, more complex\n\nFor most cases → use populate()\nFor complex analytics/reports → use $lookup"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "app.get('/orders/:id', async (req, res) => {\n  const order = await Order.aggregate([\n    { $match: { _id: mongoose.Types.ObjectId(req.params.id) } },\n    {\n      $lookup: {\n        from: \"users\",\n        localField: \"userId\",\n        foreignField: \"_id\",\n        as: \"customer\"\n      }\n    },\n    { $unwind: \"$customer\" },\n    {\n      $project: {\n        total: 1,\n        status: 1,\n        \"customer.name\": 1,\n        \"customer.email\": 1\n      }\n    }\n  ]);\n\n  if (!order[0]) return res.status(404).json({ error: 'Not found' });\n  res.json(order[0]);\n});"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "{\n  $lookup: {\n    from: \"otherCollection\",  // collection to join\n    localField: \"myField\",    // my join key\n    foreignField: \"_id\",      // their join key\n    as: \"resultArray\"         // output field name\n  }\n}\n// Always returns array → use $unwind to flatten"
+      },
+      {
+        "type": "tryit",
+        "instruction": "Run the code example from this lesson",
+        "starterCode": "db.comments.aggregate([\n  {\n    $lookup: {\n      from: \"movies\",\n      localField: \"movie_id\",\n      foreignField: \"_id\",\n      as: \"movie_details\",\n    },\n  },\n  {\n    $limit: 1\n  }\n])",
+        "hints": [
+          "Re-read the explanation above",
+          "Look at the code comments for clues"
+        ],
+        "expectedOutput": "",
+        "checkStrategy": "any",
+        "checkValue": ""
+      },
+      {
+        "type": "challenge",
+        "title": "LESSON CHALLENGE",
+        "description": "Apply what you learned in \"$lookup (Joins)\" — write the key pattern from memory.",
+        "starterCode": "// Start typing here...\n",
+        "hints": [
+          "Look back at the first code example in this lesson",
+          "Key idea: db.comments.aggregate(["
+        ],
+        "solution": "db.comments.aggregate([\n  {\n    $lookup: {\n      from: \"movies\",\n      localField: \"movie_id\",\n      foreignField: \"_id\",\n      as: \"movie_details\",\n    },\n  },\n  {\n    $limit: 1\n  }\n])",
+        "checkStrategy": "any",
+        "checkValue": "",
+        "xpBonus": 20
+      }
+    ]
+  },
+  {
+    "id": "lesson_mongo_agg_addfields",
+    "order": 22,
+    "chapter": "Chapter 3: Aggregation",
+    "sourceFile": "mongodb_aggregations_addFields.html",
+    "title": "$addFields",
+    "xpReward": 70,
+    "sections": [
+      {
+        "type": "read",
+        "heading": "$addFields — Add New Fields",
+        "content": "Like `$project` but keeps all existing fields and adds new ones."
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "await Product.aggregate([\n  {\n    $addFields: {\n      priceWithTax: { $multiply: [\"$price\", 1.2] },\n      inStock: { $gt: [\"$stock\", 0] },\n      label: {\n        $concat: [\"$name\", \" - $\", { $toString: \"$price\" }]\n      }\n    }\n  }\n]);\n// All original fields kept + new fields added"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "await User.aggregate([\n  {\n    $addFields: {\n      membershipLevel: {\n        $switch: {\n          branches: [\n            { case: { $gte: [\"$points\", 1000] }, then: \"Gold\" },\n            { case: { $gte: [\"$points\", 500] },  then: \"Silver\" }\n          ],\n          default: \"Bronze\"\n        }\n      }\n    }\n  }\n]);"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// Add computed fields to product list\nconst products = await Product.aggregate([\n  { $match: { isActive: true } },\n  {\n    $addFields: {\n      discountedPrice: {\n        $round: [\n          { $multiply: [\"$price\", { $subtract: [1, \"$discountRate\"] }] },\n          2  // 2 decimal places\n        ]\n      },\n      savings: {\n        $round: [{ $multiply: [\"$price\", \"$discountRate\"] }, 2]\n      }\n    }\n  },\n  { $project: { name: 1, price: 1, discountedPrice: 1, savings: 1 } }\n]);"
+      },
+      {
+        "type": "read",
+        "heading": "",
+        "content": "# MongoDB $out"
+      },
+      {
+        "type": "read",
+        "heading": "$out — Write Results to a Collection",
+        "content": "`$out` saves aggregation results to a new (or existing) collection."
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// Generate a report and save it\nawait Order.aggregate([\n  { $match: { status: \"completed\" } },\n  {\n    $group: {\n      _id: \"$userId\",\n      totalSpent: { $sum: \"$amount\" },\n      orderCount: { $sum: 1 }\n    }\n  },\n  { $sort: { totalSpent: -1 } },\n  { $out: \"customer_stats\" }    // ← save to \"customer_stats\" collection\n]);\n\n// Now query the saved results\nconst stats = await mongoose.connection.db\n  .collection('customer_stats')\n  .find()\n  .toArray();"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "$out    → replaces entire collection\n$merge  → merges into collection (upsert/merge)\n\n{ $out: \"reports\" }                    → replace\n{ $merge: { into: \"reports\",\n            whenMatched: \"merge\" } }   → merge"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "$addFields → add computed fields, keep existing\n$out       → save pipeline results to collection"
+      },
+      {
+        "type": "tryit",
+        "instruction": "Run the code example from this lesson",
+        "starterCode": "db.restaurants.aggregate([\n  {\n    $addFields: {\n      avgGrade: { $avg: \"$grades.score\" }\n    }\n  },\n  {\n    $project: {\n      \"name\": 1,\n      \"avgGrade\": 1\n    }\n  },\n  {\n    $limit: 5\n  }\n])",
+        "hints": [
+          "Re-read the explanation above",
+          "Look at the code comments for clues"
+        ],
+        "expectedOutput": "",
+        "checkStrategy": "any",
+        "checkValue": ""
+      },
+      {
+        "type": "challenge",
+        "title": "LESSON CHALLENGE",
+        "description": "Apply what you learned in \"$addFields\" — write the key pattern from memory.",
+        "starterCode": "// Start typing here...\n",
+        "hints": [
+          "Look back at the first code example in this lesson",
+          "Key idea: db.restaurants.aggregate(["
+        ],
+        "solution": "db.restaurants.aggregate([\n  {\n    $addFields: {\n      avgGrade: { $avg: \"$grades.score\" }\n    }\n  },\n  {\n    $project: {\n      \"name\": 1,\n      \"avgGrade\": 1\n    }\n  },\n  {\n    $limit: 5\n  }\n])",
+        "checkStrategy": "any",
+        "checkValue": "",
+        "xpBonus": 20
+      }
+    ]
+  },
+  {
+    "id": "lesson_mongo_agg_out",
+    "order": 23,
+    "chapter": "Chapter 3: Aggregation",
+    "sourceFile": "mongodb_aggregations_out.html",
+    "title": "$out",
+    "xpReward": 70,
+    "sections": [
+      {
+        "type": "read",
+        "heading": "What is an Index?",
+        "content": "Without index: MongoDB scans every document (COLLSCAN).\nWith index: MongoDB jumps directly to matches (IXSCAN)."
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "Without index:        With index:\n[doc1]               Index Tree\n[doc2]  ← scan all  email: \"a@...\" → doc47\n[doc3]               email: \"b@...\" → doc12\n...                  email: \"k@...\" → doc3\n[doc100]             ↑ jump straight here!"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// Single field index\nawait User.collection.createIndex({ email: 1 });\n\n// Unique index (prevent duplicates)\nawait User.collection.createIndex({ email: 1 }, { unique: true });\n\n// Compound index\nawait Post.collection.createIndex({ userId: 1, createdAt: -1 });\n\n// In Mongoose schema (recommended)\nconst userSchema = new mongoose.Schema({\n  email: { type: String, unique: true, index: true },\n  username: { type: String, index: true }\n});\n\n// Compound in schema\nuserSchema.index({ firstName: 1, lastName: 1 });\nuserSchema.index({ createdAt: -1 });"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// Regular\n{ email: 1 }               // ascending\n{ createdAt: -1 }          // descending\n\n// Unique\n{ email: 1 }, { unique: true }\n\n// Sparse (skip null values)\n{ phone: 1 }, { sparse: true }\n\n// TTL (auto-delete after time)\n{ expiresAt: 1 }, { expireAfterSeconds: 0 }\n// Document deleted when expiresAt date is reached\n\n// Text (full-text search)\n{ title: \"text\", body: \"text\" }\n\n// Wildcard\n{ \"$**\": 1 }    // index every field"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// Sessions auto-deleted after 24 hours\nconst sessionSchema = new mongoose.Schema({\n  userId: mongoose.Types.ObjectId,\n  token:  String,\n  createdAt: { type: Date, default: Date.now, index: { expires: '24h' } }\n});\n\n// Password reset tokens expire in 1 hour\nconst tokenSchema = new mongoose.Schema({\n  token: String,\n  expiresAt: Date  // set to Date.now() + 3600000\n});\ntokenSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// Create text index\nawait Post.collection.createIndex({\n  title: \"text\",\n  body: \"text\",\n  tags: \"text\"\n});\n\n// Or in schema\npostSchema.index({ title: 'text', body: 'text' });"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// Basic text search\nconst posts = await Post.find({\n  $text: { $search: \"nodejs express tutorial\" }\n});\n\n// With relevance score\nconst posts = await Post.find(\n  { $text: { $search: \"nodejs\" } },\n  { score: { $meta: \"textScore\" } }\n).sort({ score: { $meta: \"textScore\" } });\n// Sorts by relevance\n\n// Phrase search (quotes)\nPost.find({ $text: { $search: '\"nodejs express\"' } })\n\n// Exclude word (- prefix)\nPost.find({ $text: { $search: \"nodejs -express\" } })\n\n// Case insensitive by default"
+      },
+      {
+        "type": "code",
+        "language": "bash",
+        "caption": "",
+        "code": "# mongosh\ndb.users.getIndexes()           # list indexes\ndb.users.dropIndex(\"email_1\")   # drop specific index\ndb.users.dropIndexes()          # drop all (except _id)\n\n# Check query performance\ndb.users.find({ email: \"test@test.com\" }).explain(\"executionStats\")\n# Look for: \"IXSCAN\" (good) vs \"COLLSCAN\" (bad)"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// Node.js\nawait User.collection.listIndexes().toArray();\nawait User.collection.dropIndex('email_1');"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "✅ Index fields used in find(), sort(), $match\n✅ Compound index order: equality → sort → range\n✅ Use explain() to verify index usage\n✅ TTL indexes for session/token expiry\n\n❌ Don't index every field (slows writes)\n❌ Don't create redundant indexes\n❌ Avoid indexes on low-cardinality fields (boolean)"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// Schema\nfield: { type: String, index: true }\nfield: { type: String, unique: true }\nschema.index({ f1: 1, f2: -1 })     // compound\nschema.index({ title: 'text' })      // text search\n{ expires: '1h' }                    // TTL\n\n// Query\n$text: { $search: \"keywords\" }       // text search\n.explain()                           // debug performance"
+      },
+      {
+        "type": "tryit",
+        "instruction": "Run the code example from this lesson",
+        "starterCode": "db.listingsAndReviews.aggregate([\n  {\n    $group: {\n      _id: \"$property_type\",\n      properties: {\n        $push: {\n          name: \"$name\",\n          accommodates: \"$accommodates\",\n          price: \"$price\",\n        },\n      },\n    },\n  },\n  { $out: \"properties_by_type\" },\n])",
+        "hints": [
+          "Re-read the explanation above",
+          "Look at the code comments for clues"
+        ],
+        "expectedOutput": "",
+        "checkStrategy": "any",
+        "checkValue": ""
+      },
+      {
+        "type": "challenge",
+        "title": "LESSON CHALLENGE",
+        "description": "Apply what you learned in \"$out\" — write the key pattern from memory.",
+        "starterCode": "// Start typing here...\n",
+        "hints": [
+          "Look back at the first code example in this lesson",
+          "Key idea: db.listingsAndReviews.aggregate(["
+        ],
+        "solution": "db.listingsAndReviews.aggregate([\n  {\n    $group: {\n      _id: \"$property_type\",\n      properties: {\n        $push: {\n          name: \"$name\",\n          accommodates: \"$accommodates\",\n          price: \"$price\",\n        },\n      },\n    },\n  },\n  { $out: \"properties_by_type\" },\n])",
+        "checkStrategy": "any",
+        "checkValue": "",
+        "xpBonus": 20
+      }
+    ]
+  },
+  {
+    "id": "lesson_mongo_indexing",
+    "order": 24,
+    "chapter": "Chapter 4: Advanced",
+    "sourceFile": "mongodb_indexing_search.html",
+    "title": "Indexing & Text Search",
+    "xpReward": 80,
+    "sections": [
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "1. MongoDB Native   → database-level (JSON Schema)\n2. Mongoose Schema  → application-level (recommended for Node.js)"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "const mongoose = require('mongoose');\n\nconst userSchema = new mongoose.Schema({\n  // Required string\n  name: {\n    type: String,\n    required: [true, 'Name is required'],\n    trim: true,\n    minlength: [2, 'Name must be at least 2 chars'],\n    maxlength: [50, 'Name cannot exceed 50 chars']\n  },\n\n  // Unique email with format check\n  email: {\n    type: String,\n    required: true,\n    unique: true,\n    lowercase: true,\n    trim: true,\n    match: [/^\\S+@\\S+\\.\\S+$/, 'Invalid email format']\n  },\n\n  // Number with range\n  age: {\n    type: Number,\n    min: [0, 'Age cannot be negative'],\n    max: [120, 'Age cannot exceed 120']\n  },\n\n  // Enum (allowed values only)\n  role: {\n    type: String,\n    enum: {\n      values: ['user', 'admin', 'moderator'],\n      message: 'Role must be user, admin, or moderator'\n    },\n    default: 'user'\n  },\n\n  // Array of strings\n  tags: [{\n    type: String,\n    trim: true\n  }],\n\n  // Nested object\n  address: {\n    city:    { type: String },\n    country: { type: String, default: 'Pakistan' }\n  }\n}, {\n  timestamps: true   // auto adds createdAt + updatedAt\n});"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "const productSchema = new mongoose.Schema({\n  price: {\n    type: Number,\n    validate: {\n      validator: function(v) { return v > 0; },\n      message: 'Price must be positive'\n    }\n  },\n\n  // Async validator (DB check)\n  slug: {\n    type: String,\n    validate: {\n      isAsync: true,\n      validator: async function(v) {\n        const existing = await Product.findOne({ slug: v });\n        return !existing || this._id.equals(existing._id);\n      },\n      message: 'Slug must be unique'\n    }\n  }\n});"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "app.post('/users', async (req, res) => {\n  try {\n    const user = await User.create(req.body);\n    res.status(201).json(user);\n  } catch (err) {\n    if (err.name === 'ValidationError') {\n      // Extract all validation error messages\n      const errors = Object.values(err.errors).map(e => e.message);\n      return res.status(400).json({ errors });\n    }\n    if (err.code === 11000) {\n      return res.status(409).json({ error: 'Email already taken' });\n    }\n    res.status(500).json({ error: 'Server error' });\n  }\n});"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "const userSchema = new mongoose.Schema({ ... }, {\n  timestamps: true,       // createdAt + updatedAt\n  toJSON: { virtuals: true },\n  toObject: { virtuals: true }\n});\n\n// Virtual field (not stored in DB)\nuserSchema.virtual('fullName').get(function() {\n  return `${this.firstName} ${this.lastName}`;\n});\n\n// Instance method\nuserSchema.methods.comparePassword = async function(candidatePassword) {\n  return bcrypt.compare(candidatePassword, this.password);\n};\n\n// Static method\nuserSchema.statics.findByEmail = function(email) {\n  return this.findOne({ email: email.toLowerCase() });\n};"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// Database-level validation (applies even outside Node.js)\nawait db.createCollection('products', {\n  validator: {\n    $jsonSchema: {\n      bsonType: 'object',\n      required: ['name', 'price'],\n      properties: {\n        name:  { bsonType: 'string', minLength: 1 },\n        price: { bsonType: 'number', minimum: 0 },\n        email: { bsonType: 'string', pattern: '^\\\\S+@\\\\S+\\\\.\\\\S+$' }\n      }\n    }\n  },\n  validationAction: 'error'   // 'error' or 'warn'\n});"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// Mongoose validation (use this)\nrequired: [true, 'message']\nminlength / maxlength\nmin / max\nenum: ['a', 'b', 'c']\nmatch: /regex/\ndefault: value\nunique: true\n\n// Custom\nvalidate: { validator: fn, message: 'msg' }\n\n// Schema options\n{ timestamps: true }   → auto createdAt/updatedAt\n\n// Error handling\nerr.name === 'ValidationError'  → validation failed\nerr.code === 11000              → duplicate unique field"
+      },
+      {
+        "type": "tryit",
+        "instruction": "Run the code example from this lesson",
+        "starterCode": "db.movies.aggregate([\n  {\n    $search: {\n      index: \"default\", // optional unless you named your index something other than \"default\"\n      text: {\n        query: \"star wars\",\n        path: \"title\"\n      },\n    },\n  },\n  {\n    $project: {\n      title: 1,\n      year: 1,\n    }\n  }\n])",
+        "hints": [
+          "Re-read the explanation above",
+          "Look at the code comments for clues"
+        ],
+        "expectedOutput": "",
+        "checkStrategy": "any",
+        "checkValue": ""
+      },
+      {
+        "type": "challenge",
+        "title": "LESSON CHALLENGE",
+        "description": "Apply what you learned in \"Indexing & Text Search\" — write the key pattern from memory.",
+        "starterCode": "// Start typing here...\n",
+        "hints": [
+          "Look back at the first code example in this lesson",
+          "Key idea: db.movies.aggregate(["
+        ],
+        "solution": "db.movies.aggregate([\n  {\n    $search: {\n      index: \"default\", // optional unless you named your index something other than \"default\"\n      text: {\n        query: \"star wars\",\n        path: \"title\"\n      },\n    },\n  },\n  {\n    $project: {\n      title: 1,\n      year: 1,\n    }\n  }\n])",
+        "checkStrategy": "any",
+        "checkValue": "",
+        "xpBonus": 20
+      }
+    ]
+  },
+  {
+    "id": "lesson_mongo_schema",
+    "order": 25,
+    "chapter": "Chapter 4: Advanced",
+    "sourceFile": "mongodb_schema_validation.html",
+    "title": "Schema Validation",
+    "xpReward": 80,
+    "sections": [
+      {
+        "type": "code",
+        "language": "bash",
+        "caption": "",
+        "code": "npm install mongoose dotenv"
+      },
+      {
+        "type": "code",
+        "language": "bash",
+        "caption": "",
+        "code": "# .env\nMONGO_URI=mongodb://localhost:27017/myapp\n# Atlas:\nMONGO_URI=mongodb+srv://user:pass@cluster.mongodb.net/myapp"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// db/connect.js\nconst mongoose = require('mongoose');\n\nconst connectDB = async () => {\n  try {\n    const conn = await mongoose.connect(process.env.MONGO_URI, {\n      // Modern mongoose doesn't need these options\n      // but useful to know:\n      // useNewUrlParser: true,\n      // useUnifiedTopology: true\n    });\n    console.log(`MongoDB Connected: ${conn.connection.host}`);\n  } catch (err) {\n    console.error('MongoDB connection error:', err.message);\n    process.exit(1);\n  }\n};\n\nmodule.exports = connectDB;"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// server.js\nrequire('dotenv').config();\nconst connectDB = require('./db/connect');\nconst app = require('./app');\n\nconnectDB().then(() => {\n  app.listen(process.env.PORT || 3000, () => {\n    console.log('Server started');\n  });\n});"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "mongoose.connection.on('connected', () => console.log('DB connected'));\nmongoose.connection.on('error',     (err) => console.error('DB error:', err));\nmongoose.connection.on('disconnected', () => console.log('DB disconnected'));\n\n// Graceful shutdown\nprocess.on('SIGINT', async () => {\n  await mongoose.connection.close();\n  console.log('DB connection closed');\n  process.exit(0);\n});"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "const db1 = mongoose.createConnection('mongodb://localhost/db1');\nconst db2 = mongoose.createConnection('mongodb://localhost/db2');\n\nconst User    = db1.model('User', userSchema);\nconst Product = db2.model('Product', productSchema);"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "1. mongodb.com/atlas → Create free cluster\n2. Network Access → Allow 0.0.0.0/0 (or your IP)\n3. Database Access → Create user + password\n4. Connect → Drivers → Copy connection string\n\nmongodb+srv://username:password@cluster0.xxxxx.mongodb.net/myapp"
+      },
+      {
+        "type": "read",
+        "heading": "",
+        "content": "# MongoDB Drivers"
+      },
+      {
+        "type": "code",
+        "language": "bash",
+        "caption": "",
+        "code": "npm install mongodb"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "const { MongoClient } = require('mongodb');\n\nconst client = new MongoClient(process.env.MONGO_URI);\n\nasync function run() {\n  await client.connect();\n  const db = client.db('myapp');\n  const users = db.collection('users');\n\n  // CRUD\n  await users.insertOne({ name: 'Kibria', email: 'k@example.com' });\n  const all = await users.find().toArray();\n  await users.updateOne({ name: 'Kibria' }, { $set: { age: 25 } });\n  await users.deleteOne({ name: 'Kibria' });\n\n  await client.close();\n}"
+      },
+      {
+        "type": "read",
+        "heading": "Mongoose vs Native Driver",
+        "content": "| Feature | Mongoose | Native Driver |\n|---------|----------|---------------|\n| Schema validation | ✅ Built-in | ❌ Manual |\n| Middleware hooks | ✅ pre/post | ❌ None |\n| Populate/virtuals | ✅ Yes | ❌ No |\n| Complexity | Higher | Lower |\n| Best for | Apps | Scripts/tools |"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "Mongoose:\n  mongoose.connect(uri)     → connect\n  mongoose.connection.on()  → events\n  process.exit(1) on error  → don't start with no DB\n\nAtlas:\n  mongodb+srv://user:pass@cluster.mongodb.net/db\n\nUse Mongoose for Express apps\nUse native driver for scripts/migrations"
+      },
+      {
+        "type": "tryit",
+        "instruction": "Run the code example from this lesson",
+        "starterCode": "db.createCollection(\"posts\", {\n  validator: {\n    $jsonSchema: {\n      bsonType: \"object\",\n      required: [ \"title\", \"body\" ],\n      properties: {\n        title: {\n          bsonType: \"string\",\n          description: \"Title of post - Required.\"\n        },\n        body: {\n          bsonType: \"string\",\n          description: \"Body of post - Required.\"\n        },\n        category: {\n          bsonType: \"string\",\n          description: \"Category of post - Optional.\"\n        },\n        likes: {\n          bsonType: \"int\",\n          description: \"Post like count. Must be an integer - Optional.\"\n        },\n        tags: {\n          bsonType: [\"string\"],\n          description: \"Must be an array of strings - Optional.\"\n        },\n        date: {\n          bsonType: \"date\",\n          description: \"Must be a date - Optional.\"\n        }\n      }\n    }\n  }\n})",
+        "hints": [
+          "Re-read the explanation above",
+          "Look at the code comments for clues"
+        ],
+        "expectedOutput": "",
+        "checkStrategy": "any",
+        "checkValue": ""
+      },
+      {
+        "type": "challenge",
+        "title": "LESSON CHALLENGE",
+        "description": "Apply what you learned in \"Schema Validation\" — write the key pattern from memory.",
+        "starterCode": "// Start typing here...\n",
+        "hints": [
+          "Look back at the first code example in this lesson",
+          "Key idea: db.createCollection(\"posts\", {"
+        ],
+        "solution": "db.createCollection(\"posts\", {\n  validator: {\n    $jsonSchema: {\n      bsonType: \"object\",\n      required: [ \"title\", \"body\" ],\n      properties: {\n        title: {\n          bsonType: \"string\",\n          description: \"Title of post - Required.\"\n        },\n        body: {\n          bsonType: \"string\",\n          description: \"Body of post - Required.\"\n        },\n        category: {\n          bsonType: \"string\",\n          description: \"Category of post - Optional.\"\n        },\n        likes: {\n          bsonType: \"int\",\n          description: \"Post like count. Must be an integer - Optional.\"\n        },\n        tags: {\n          bsonType: [\"string\"],\n          description: \"Must be an array of strings - Optional.\"\n        },\n        date: {\n          bsonType: \"date\",\n          description: \"Must be a date - Optional.\"\n        }\n      }\n    }\n  }\n})",
+        "checkStrategy": "any",
+        "checkValue": "",
+        "xpBonus": 20
+      }
+    ]
+  },
+  {
+    "id": "lesson_mongo_connect_nodejs",
+    "order": 26,
+    "chapter": "Chapter 4: Advanced",
+    "sourceFile": "mongodb_nodejs_connect_database.html",
+    "title": "Connect to MongoDB with Node",
+    "xpReward": 80,
+    "sections": [
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// Multi-document transaction (like SQL transactions)\nconst session = await mongoose.startSession();\n\ntry {\n  session.startTransaction();\n\n  // Both operations succeed or both fail\n  await Account.findByIdAndUpdate(\n    fromId,\n    { $inc: { balance: -amount } },\n    { session }\n  );\n\n  await Account.findByIdAndUpdate(\n    toId,\n    { $inc: { balance: amount } },\n    { session }\n  );\n\n  await session.commitTransaction();\n  console.log('Transfer complete');\n} catch (err) {\n  await session.abortTransaction();\n  console.error('Transfer failed, rolled back');\n} finally {\n  session.endSession();\n}"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// Order has items array, unwind to get one doc per item\nawait Order.aggregate([\n  { $unwind: \"$items\" },\n  // Now each doc has one item instead of array\n  {\n    $group: {\n      _id: \"$items.productId\",\n      totalSold: { $sum: \"$items.quantity\" }\n    }\n  }\n]);"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// Get search results + facets (filters) in one query\nconst result = await Product.aggregate([\n  { $match: { isActive: true } },\n  {\n    $facet: {\n      products: [\n        { $sort: { price: 1 } },\n        { $limit: 20 }\n      ],\n      byCategory: [\n        { $group: { _id: \"$category\", count: { $sum: 1 } } }\n      ],\n      priceStats: [\n        { $group: {\n          _id: null,\n          min: { $min: \"$price\" },\n          max: { $max: \"$price\" },\n          avg: { $avg: \"$price\" }\n        }}\n      ],\n      total: [{ $count: \"count\" }]\n    }\n  }\n]);\n\n// result[0].products    → paginated products\n// result[0].byCategory  → category filter counts\n// result[0].priceStats  → min/max/avg price\n// result[0].total       → total matching count"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// Store location as GeoJSON\nconst storeSchema = new mongoose.Schema({\n  name: String,\n  location: {\n    type: { type: String, enum: ['Point'], default: 'Point' },\n    coordinates: [Number]   // [longitude, latitude]\n  }\n});\nstoreSchema.index({ location: '2dsphere' });\n\n// Find stores within 5km\nconst stores = await Store.find({\n  location: {\n    $near: {\n      $geometry: { type: 'Point', coordinates: [74.35, 31.52] },\n      $maxDistance: 5000   // meters\n    }\n  }\n});"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "Transactions:  session.startTransaction() / commitTransaction()\n$unwind:       flatten array field into separate documents\n$facet:        run multiple sub-pipelines in one query\nGeospatial:    '2dsphere' index + $near / $geoWithin"
+      },
+      {
+        "type": "challenge",
+        "title": "LESSON CHALLENGE",
+        "description": "Apply what you learned in \"Connect to MongoDB with Node\" — write the key pattern from memory.",
+        "starterCode": "// Start typing here...\n",
+        "hints": [
+          "Look back at the first code example in this lesson",
+          "Key idea: npm install mongodb"
+        ],
+        "solution": "npm install mongodb",
+        "checkStrategy": "any",
+        "checkValue": "",
+        "xpBonus": 20
+      }
+    ]
+  },
+  {
+    "id": "lesson_mongo_drivers",
+    "order": 27,
+    "chapter": "Chapter 4: Advanced",
+    "sourceFile": "mongodb_drivers.html",
+    "title": "MongoDB Drivers",
+    "xpReward": 60,
+    "sections": [
+      {
+        "type": "read",
+        "heading": "Official Drivers",
+        "content": "| Language | Package | Install |\n|----------|---------|---------|\n| Node.js | `mongodb` | `npm install mongodb` |\n| Node.js ODM | `mongoose` | `npm install mongoose` |\n| Python | `pymongo` | `pip install pymongo` |\n| Java | mongodb-driver | Maven/Gradle |"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "const { MongoClient, ObjectId } = require('mongodb');\n\nconst uri = 'mongodb://localhost:27017';\nconst client = new MongoClient(uri);\n\nasync function main() {\n  await client.connect();\n  const db = client.db('myapp');\n  const col = db.collection('users');\n\n  // CREATE\n  const res = await col.insertOne({ name: 'Kibria', email: 'k@example.com' });\n  console.log('Inserted:', res.insertedId);\n\n  // READ\n  const users = await col.find({ name: /kibria/i }).toArray();\n  const one   = await col.findOne({ _id: new ObjectId(res.insertedId) });\n\n  // UPDATE\n  await col.updateOne(\n    { _id: new ObjectId(res.insertedId) },\n    { $set: { age: 25 } }\n  );\n\n  // DELETE\n  await col.deleteOne({ _id: new ObjectId(res.insertedId) });\n\n  await client.close();\n}\n\nmain().catch(console.error);"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "// Don't connect/disconnect per request — reuse connection\nlet db;\n\nasync function getDb() {\n  if (!db) {\n    const client = new MongoClient(process.env.MONGO_URI);\n    await client.connect();\n    db = client.db('myapp');\n  }\n  return db;\n}\n\n// In routes\napp.get('/users', async (req, res) => {\n  const db = await getDb();\n  const users = await db.collection('users').find().toArray();\n  res.json(users);\n});"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "const { ObjectId } = require('mongodb');\n\n// Create new\nconst id = new ObjectId();\nconsole.log(id.toString());       // \"64a1f2b3...\"\nconsole.log(id.getTimestamp());   // Date object\n\n// Validate\nObjectId.isValid(\"64a1f2b3c4d5e6f7a8b9c0d1\")  // true\nObjectId.isValid(\"invalid\")                     // false\n\n// Convert string to ObjectId (for queries)\nconst userId = new ObjectId(req.params.id);\nawait col.findOne({ _id: userId });"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "try {\n  await col.insertOne({ email: \"test@test.com\" });\n} catch (err) {\n  err.code === 11000          // duplicate key\n  err.name === 'MongoServerError'\n  err.errorLabels             // ['TransientTransactionError']\n}"
+      },
+      {
+        "type": "code",
+        "language": "js",
+        "caption": "",
+        "code": "mongodb   → official Node.js driver (low level)\nmongoose  → ODM built on top (high level, recommended)\n\nMongoClient.connect()       → connect\nclient.db('name')           → get database\ndb.collection('name')       → get collection\nnew ObjectId(string)        → create ObjectId from string\nObjectId.isValid(str)       → validate ID format"
+      },
+      {
+        "type": "challenge",
+        "title": "LESSON CHALLENGE",
+        "description": "Apply what you learned in \"MongoDB Drivers\" — write the key pattern from memory.",
+        "starterCode": "// Start typing here...\n",
+        "hints": [
+          "Look back at the first code example in this lesson",
+          "Review the lesson content"
+        ],
+        "solution": "",
+        "checkStrategy": "any",
+        "checkValue": "",
+        "xpBonus": 20
+      }
+    ]
+  }
+]
